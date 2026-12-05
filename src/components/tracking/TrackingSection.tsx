@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Handover, TrackingResult } from '../../lib/api';
 import { Icon } from '../ui/Icon';
 
@@ -61,25 +61,28 @@ export function TrackingSection({ result }: { result: TrackingResult | null }) {
             </div>
           </div>
 
-          <ol
-            className="steps"
-            id="steps"
-            aria-label="Shipment Tracking History"
-            style={{ '--fill': fill, '--n': STEPS.length } as CSSProperties}
-          >
-            {STEPS.map((s, i) => (
-              <li
-                key={s}
-                className={i < stage ? 'done' : i === stage ? 'done cur' : undefined}
-                aria-current={i === stage ? 'step' : undefined}
-              >
-                <span className="dot">{i <= stage ? <Icon name="check" /> : num(i)}</span>
-                <span className="lbl">{s}</span>
-              </li>
-            ))}
-          </ol>
-
-          {r?.handover && <HandoverCard h={r.handover} />}
+          {/* once handed over, the delivery company's tracking takes over, so the MAS progress steps are hidden */}
+          {r?.handover ? (
+            <HandoverCard h={r.handover} />
+          ) : (
+            <ol
+              className="steps"
+              id="steps"
+              aria-label="Shipment Tracking History"
+              style={{ '--fill': fill, '--n': STEPS.length } as CSSProperties}
+            >
+              {STEPS.map((s, i) => (
+                <li
+                  key={s}
+                  className={i < stage ? 'done' : i === stage ? 'done cur' : undefined}
+                  aria-current={i === stage ? 'step' : undefined}
+                >
+                  <span className="dot">{i <= stage ? <Icon name="check" /> : num(i)}</span>
+                  <span className="lbl">{s}</span>
+                </li>
+              ))}
+            </ol>
+          )}
 
           <div className="tgrid">
             <div>
@@ -163,27 +166,83 @@ export function TrackingSection({ result }: { result: TrackingResult | null }) {
 /**
  * Shown once MAS has handed the shipment to the delivery company at the destination (both routes: MAS flies it and the
  * company only delivers, or the company carries it all from the warehouse). From here the company's own tracking is the
- * up-to-date one, so the button opens it in a new tab; the MAS history below stays for the journey so far.
+ * up-to-date one, so the button opens it in a new tab (and copies the number so it can be pasted there); the MAS
+ * history below stays for the journey so far.
  */
-const HandoverCard = ({ h }: { h: Handover }) => (
-  <div className="handover" role="status">
-    <span className="ic">
-      <Icon name="truck" />
-    </span>
-    <div className="ho-text">
-      <h3>Handed over to {h.company} for delivery</h3>
-      <p>
-        {h.company} tracking no. <b>{h.trackingNo}</b>
-        {h.url ? null : <> · Track it on {h.company}'s website with this number.</>}
-      </p>
+function HandoverCard({ h }: { h: Handover }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const copy = () => {
+    void copyText(h.trackingNo).then((ok) => {
+      if (!ok) return;
+      setCopied(true);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopied(false), 2000);
+    });
+  };
+
+  return (
+    <div className="handover" role="status">
+      <span className="ic">
+        <Icon name="truck" />
+      </span>
+      <div className="ho-text">
+        <h3>Handed over to {h.company} for delivery</h3>
+        <p>
+          {h.company} tracking no. <b>{h.trackingNo}</b>
+          <button
+            type="button"
+            className={`ho-copy${copied ? ' ok' : ''}`}
+            onClick={copy}
+            aria-label={copied ? 'Tracking number copied' : `Copy ${h.company} tracking number`}
+            title={copied ? 'Copied' : 'Copy'}
+          >
+            <Icon name={copied ? 'check' : 'copy'} />
+          </button>
+          <span className="ho-copied" aria-live="polite">
+            {copied ? 'Copied' : ''}
+          </span>
+          {h.url ? null : <> · Track it on {h.company}'s website with this number.</>}
+        </p>
+      </div>
+      {h.url && (
+        // copy first, then let the link open the company's page as normal
+        <a className="btn brand" href={h.url} target="_blank" rel="noopener noreferrer" onClick={copy}>
+          Track on {h.company} <Icon name="arrow" />
+        </a>
+      )}
     </div>
-    {h.url && (
-      <a className="btn brand" href={h.url} target="_blank" rel="noopener noreferrer">
-        Track on {h.company} <Icon name="arrow" />
-      </a>
-    )}
-  </div>
-);
+  );
+}
+
+/** Clipboard API, with a textarea fallback for non-secure (http) origins and older browsers. */
+async function copyText(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    /* fall through to the fallback */
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch {
+    ok = false;
+  }
+  ta.remove();
+  return ok;
+}
 
 const Pair = ({ k, v }: { k: string; v: unknown }) => (
   <>

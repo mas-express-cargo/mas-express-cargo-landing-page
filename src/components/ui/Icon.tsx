@@ -23,6 +23,7 @@ export type IconName =
   | 'mail'
   | 'pin'
   | 'clock'
+  | 'copy'
   | 'wa'
   | 'fb'
   | 'xx'
