@@ -1,33 +1,65 @@
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Link } from 'react-router';
 import { Icon } from '../ui/Icon';
 import { HashLink } from '../ui/HashLink';
 import type { Heading } from '../ui/Heading';
+import { CONTACT, WHATSAPP } from '../../lib/site';
 
-const SLIDES: { img: string; label: string; slug: string; title: Heading }[] = [
-  // title: the service page's hero title without the place name (the service pages keep theirs)
+interface Slide {
+  img: string;
+  label: string;
+  slug: string;
+  /** [white line, accent line] */
+  title: Heading;
+  /** accent line style: red text, or white text on a red box */
+  accent: 'text' | 'box';
+  lead: string;
+  /** button icons: arrow after the label, or a matching icon (package / truck) before it */
+  ctaIcons: 'arrow' | 'lead';
+}
+
+// Copy and styling per slide follow the client's design references for each slide.
+// Order: road, sea, air. The per-slide photo framing in main.css targets these indices (.slide[data-i="…"]).
+const SLIDES: Slide[] = [
   {
-    img: '/img/hero/hero-air.jpg',
-    label: 'Air Freight',
-    slug: 'air-freight',
-    title: ['Expedited Global ', 'Air Cargo Solutions!'],
-  },
-  { img: '/img/hero/hero-sea.jpg', label: 'Sea Freight', slug: 'sea-freight', title: ['Reliable ', 'Sea Freight!'] },
-  {
-    img: '/img/hero/hero-road-truck.webp',
+    img: '/img/hero/hero-road-van.jpg',
     label: 'GCC Road Transport',
     slug: 'gcc-road-transport',
-    title: ['Seamless Cross-Border ', 'Road Freight!'],
+    title: ['Seamless cross-border ', 'road freight'],
+    accent: 'box',
+    lead: 'Reliable door-to-door delivery across the GCC and beyond.',
+    ctaIcons: 'lead',
+  },
+  {
+    img: '/img/hero/hero-sea-ship.jpg',
+    label: 'Sea Freight',
+    slug: 'sea-freight',
+    title: ['Reliable ', 'sea freight'],
+    accent: 'text',
+    lead: 'Door-to-door cargo solutions across the GCC and beyond.',
+    ctaIcons: 'arrow',
+  },
+  {
+    img: '/img/hero/hero-air-plane.jpg',
+    label: 'Air Freight',
+    slug: 'air-freight',
+    title: ['Expedited ', 'air cargo'],
+    accent: 'text',
+    lead: 'Door-to-door cargo solutions across the GCC and beyond.',
+    ctaIcons: 'arrow',
   },
 ];
 const DUR = 6500;
 
-/** Full-screen hero: cross-fading photo slides, headline, and the Track / Call / Pickup cards. */
-export function HeroSection({ onTrack }: { onTrack: (trackingNo: string) => void }) {
+/**
+ * Full-screen hero: cross-fading photo slides with left-aligned copy (kicker, per-slide title, one-line promise,
+ * Track / Pickup buttons), and a bottom row with the toll-free number, WhatsApp and the slide indicators.
+ */
+export function HeroSection() {
   const [cur, setCur] = useState(0);
   // bumps on every slide change so the indicator's progress bar animation restarts
   const [cycle, setCycle] = useState(0);
   const timer = useRef(0);
-  const trkRef = useRef<HTMLInputElement>(null);
 
   const go = (i: number) => {
     setCur((i + SLIDES.length) % SLIDES.length);
@@ -53,15 +85,8 @@ export function HeroSection({ onTrack }: { onTrack: (trackingNo: string) => void
     };
   }, [cur, cycle]);
 
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const v = trkRef.current?.value.trim() ?? '';
-    if (!v) {
-      trkRef.current?.focus();
-      return;
-    }
-    onTrack(v);
-  }
+  const slide = SLIDES[cur];
+  const lead = slide.ctaIcons === 'lead';
 
   return (
     <div className="hero stack" id="home">
@@ -83,80 +108,63 @@ export function HeroSection({ onTrack }: { onTrack: (trackingNo: string) => void
         <h1>
           <span className="kicker">Transportation across the GCC and worldwide</span>
         </h1>
-        {/* per-slide content: just the title (kept brief on purpose — the hero is for scanning).
-            Keyed by slide so it re-runs the entrance animation; not a live region, so screen readers aren't interrupted. */}
+        {/* per-slide content: title + one-line promise. Keyed by slide so it re-runs the entrance animation;
+            not a live region, so screen readers aren't interrupted. */}
         <div className="hero-slide" key={cur}>
-          <div className="big hero-title" role="heading" aria-level={2}>
-            {SLIDES[cur].title[0]}
-            <em>{SLIDES[cur].title[1]}</em>
+          <div className={`big hero-title ${slide.accent}`} role="heading" aria-level={2}>
+            {slide.title[0]}
+            <em>{slide.title[1]}</em>
           </div>
+          <p className="hero-lead">{slide.lead}</p>
+        </div>
+        <div className={`hero-ctas ${slide.ctaIcons}`}>
+          <Link to="/track" className="btn light" viewTransition>
+            {lead && <Icon name="box" />}
+            Track a shipment
+            {!lead && <Icon name="arrow-r" />}
+          </Link>
+          <HashLink hash="pickup" className="btn brand">
+            {lead && <Icon name="truck" />}
+            Request a pickup
+            {!lead && <Icon name="arrow-r" />}
+          </HashLink>
         </div>
       </div>
 
-      <div className="slidenav" role="tablist" aria-label="Our services">
-        {SLIDES.map((s, i) => (
-          <button
-            key={s.img}
-            type="button"
-            role="tab"
-            className={i === cur ? 'on' : i < cur ? 'done' : undefined}
-            data-i={i}
-            aria-selected={i === cur}
-            aria-label={s.label}
-            onClick={() => go(i)}
+      <div className="hero-foot">
+        <div className="hero-contact">
+          <a className="hc-call" href={CONTACT.tollFree.href}>
+            <Icon name="phone" />
+            <small>Toll free</small>
+            <b>{CONTACT.tollFree.label}</b>
+          </a>
+          <span className="hc-sep" aria-hidden="true" />
+          <a
+            className="hc-wa"
+            href={WHATSAPP[0].href}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Chat with us on WhatsApp"
           >
-            <i key={i === cur ? cycle : undefined} />
-          </button>
-        ))}
-      </div>
-      <div className="bento">
-        {/* what to do next: the three cards below are the page's first actions */}
-        <p className="bento-lab">Get started</p>
-        <form className="card" id="hero-track" aria-label="Track Your Shipment" noValidate onSubmit={submit}>
-          <h3>Track Your Shipment</h3>
-          <div className="track">
-            <label className="sr" htmlFor="trk">
-              Tracking No.
-            </label>
-            <input
-              ref={trkRef}
-              id="trk"
-              name="trk"
-              type="text"
-              inputMode="text"
-              placeholder="Enter Tracking No."
-              autoComplete="off"
-              required
-            />
-            <button className="btn" type="submit">
-              Track <Icon name="arrow" />
-            </button>
-          </div>
-        </form>
-
-        <div className="card callcard">
-          <span className="lab">Toll Free</span>
-          <div>
-            <h3 style={{ marginBottom: 6 }}>Call Us</h3>
-            <a className="num" href="tel:+9718004786">
-              +971 800 4786
-            </a>
-          </div>
+            <Icon name="wa" />
+          </a>
         </div>
-
-        <HashLink hash="pickup" className="card brand pickcard">
-          <div className="row">
-            <span className="lab">Pickup</span>
-            <span className="go">
-              <Icon name="arrow" style={{ width: 20, height: 20 }} />
-            </span>
-          </div>
-          <strong>
-            Request
-            <br />
-            Pickup
-          </strong>
-        </HashLink>
+        <div className="slidenav" role="tablist" aria-label="Our services">
+          {SLIDES.map((s, i) => (
+            <button
+              key={s.img}
+              type="button"
+              role="tab"
+              className={i === cur ? 'on' : i < cur ? 'done' : undefined}
+              data-i={i}
+              aria-selected={i === cur}
+              aria-label={s.label}
+              onClick={() => go(i)}
+            >
+              <i key={i === cur ? cycle : undefined} />
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

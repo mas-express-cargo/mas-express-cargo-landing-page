@@ -707,10 +707,11 @@ html body .hero{padding-bottom:16px;min-height:min(calc(100vh - 16px),780px)}
 .hero-slides .slide.on{opacity:1}
 .hero-slides .ph{position:absolute;inset:0;background-size:cover;background-repeat:no-repeat;background-position:50% 50%;transform:scale(1.12);transition:transform 9s cubic-bezier(.2,.6,.2,1)}
 .hero-slides .slide.on .ph{transform:scale(1)}
-.hero-slides .slide[data-i="0"] .ph{background-position:100% 50%;transform-origin:80% 35%}
-.hero-slides .slide[data-i="2"] .ph{background-position:46% 50%;transform-origin:50% 60%} /* very wide, short truck photo: centre the whole truck */
+.hero-slides .slide[data-i="2"] .ph{background-position:70% 50%;transform-origin:65% 50%} /* plane fills the right two-thirds */
+.hero-slides .slide[data-i="1"] .ph{background-position:40% 50%;transform-origin:30% 55%} /* ship's bow and MAS livery sit in the left half */
+.hero-slides .slide[data-i="0"] .ph{background-position:40% 50%;transform-origin:30% 60%} /* van sits in the left half of the photo */
 .hero-slides .slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,14,26,.55),rgba(3,14,26,.12) 38%,rgba(3,14,26,.18))}
-.hero-slides .slide[data-i="0"]::after{background:linear-gradient(180deg,rgba(3,14,26,.5),rgba(3,14,26,.1) 38%,rgba(3,14,26,.16))}
+.hero-slides .slide[data-i="2"]::after{background:linear-gradient(180deg,rgba(3,14,26,.5),rgba(3,14,26,.1) 38%,rgba(3,14,26,.16))}
 .hero-slides .sbrand{position:absolute;z-index:2;right:5%;top:24%;width:clamp(110px,13vw,190px);height:auto;opacity:0;transform:translateY(12px);filter:drop-shadow(0 4px 18px rgba(0,0,0,.45));transition:opacity 1s ease .9s,transform 1s var(--ease) .9s}
 .hero-slides .slide.on .sbrand{opacity:.92;transform:none}
 .hero::after{height:42%}
@@ -724,16 +725,18 @@ html body .hero{padding-bottom:16px;min-height:min(calc(100vh - 16px),780px)}
 .slidenav button.done i{width:100%}
 @keyframes slfill{to{width:100%}}
 .slidenav:focus-within button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-@media (max-width:900px){.hero-slides .slide[data-i="1"] .ph{background-position:68% 50%}.hero-slides .slide[data-i="2"] .ph{background-position:35% 50%}.hero-slides .slide[data-i="0"] .ph{background-position:93% 50%}.hero-slides .sbrand{top:30%;right:7%}}
-/* portrait screens (phones, upright tablets): the sea and truck photos are wide panoramas, so "cover"
-   only shows a sliver of them. Instead the whole ship/truck is fitted into the open band between the
+@media (max-width:900px){.hero-slides .slide[data-i="1"] .ph{background-position:30% 50%}.hero-slides .slide[data-i="0"] .ph{background-position:30% 50%}.hero-slides .slide[data-i="2"] .ph{background-position:62% 50%}.hero-slides .sbrand{top:30%;right:7%}}
+/* portrait screens (phones, upright tablets): the plane, ship and van photos are wide panoramas, so "cover"
+   only shows a sliver of them. Instead the whole plane/ship/van is fitted into the open band between the
    headline and the cards, feathered into a blurred, darkened copy of the same photo that fills the hero. */
 @media (orientation:portrait){
-  .hero-slides .slide[data-i="1"]::before,.hero-slides .slide[data-i="2"]::before{content:"";position:absolute;inset:-40px;background:var(--img) 50% 50%/cover no-repeat;filter:blur(22px) brightness(.62) saturate(1.1)}
-  .hero-slides .slide[data-i="1"] .ph,.hero-slides .slide[data-i="2"] .ph{inset:auto;left:50%;top:45%;width:auto;background-size:100% 100%;background-position:0 0}
-  .hero-slides .slide[data-i="1"] .ph{aspect-ratio:2616/1796;height:min(80vw,70%);translate:-53% -50%;transform-origin:53% 50%;
+  .hero-slides .slide::before{content:"";position:absolute;inset:-40px;background:var(--img) 50% 50%/cover no-repeat;filter:blur(22px) brightness(.62) saturate(1.1)}
+  .hero-slides .slide .ph{inset:auto;left:50%;top:45%;width:auto;background-size:100% 100%;background-position:0 0}
+  .hero-slides .slide[data-i="2"] .ph{aspect-ratio:16/9;height:min(56vw,50%);translate:-50% -55%;transform-origin:65% 50%;
+    -webkit-mask-image:linear-gradient(180deg,transparent,#000 22%,#000 80%,transparent);mask-image:linear-gradient(180deg,transparent,#000 22%,#000 80%,transparent)}
+  .hero-slides .slide[data-i="1"] .ph{aspect-ratio:16/9;height:min(56vw,50%);translate:-50% -55%;transform-origin:35% 55%;
     -webkit-mask-image:linear-gradient(180deg,transparent,#000 24%,#000 76%,transparent);mask-image:linear-gradient(180deg,transparent,#000 24%,#000 76%,transparent)}
-  .hero-slides .slide[data-i="2"] .ph{aspect-ratio:3248/784;height:min(66vw,50%);translate:-48% -60%;transform-origin:48% 60%;
+  .hero-slides .slide[data-i="0"] .ph{aspect-ratio:16/9;height:min(56vw,50%);translate:-50% -55%;transform-origin:35% 60%;
     -webkit-mask-image:linear-gradient(180deg,transparent,#000 20%,#000 93%,transparent);mask-image:linear-gradient(180deg,transparent,#000 20%,#000 93%,transparent)}
 }
 
@@ -1031,6 +1034,90 @@ footer .fcontact li>a{overflow-wrap:normal}
 /* reserve room for the longest title (2 lines) so nothing below jumps between slides */
 .hero-slide{min-height:116px}
 @media (max-width:620px){.hero-slide{min-height:88px}}
+
+/* ---------- hero layout: left-aligned copy over the photo, toll free / WhatsApp + slide dots at the bottom ----------
+   (HeroSection.tsx). Overrides the older centred hero rules above. */
+.hero .hero-copy{text-align:left;max-width:none;width:100%;margin:auto 0;padding:0 0 0 clamp(6px,3.2vw,52px)}
+.hero .hero-copy h1{max-width:none}
+.hero-copy .kicker{display:flex;align-items:center;gap:12px;margin-bottom:16px;font-size:12.5px;font-weight:600;letter-spacing:.2em;color:#fff}
+.hero-copy .kicker::before{content:"";width:30px;height:3px;border-radius:3px;background:var(--brand);flex:none}
+.hero-slide{min-height:0}
+.hero .hero-copy .hero-title{text-transform:none;font-weight:700;letter-spacing:-.02em;line-height:1.04;max-width:min(720px,100%);margin:0;font-size:clamp(32px,min(4.2vw,8vh),62px);min-height:2.26em} /* 2 lines reserved: no jump between slides */
+.hero .hero-copy .hero-title em{display:block;width:fit-content;margin-top:.08em;padding:.02em 0 .08em;background:none;border-radius:.14em;color:var(--brand)}
+/* van slide: accent line in white on a red box (same box metrics as the red-text variant, so slides don't jump) */
+.hero .hero-copy .hero-title.box em{background:var(--brand);color:#fff;padding-inline:.22em;text-shadow:none}
+.hero .hero-copy p.hero-lead{margin:18px 0 0;max-width:360px;font-size:var(--fs-lead);line-height:1.5;color:#eef2f5}
+.hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hero-ctas .btn{height:var(--btn-h);padding:0 22px;border-radius:var(--r-sm)}
+.hero-ctas .btn.light{border-color:transparent}
+.hero-ctas .btn.light:hover{background:var(--paper)}
+.hero-ctas .btn:hover .i{transform:translateX(3px)}
+.hero-ctas.lead .btn:hover .i{transform:none} /* icon before the label (van slide): no nudge */
+.hero-ctas .btn:focus-visible{outline-color:#fff}
+
+.hero-foot{position:relative;z-index:2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:0 0 2px clamp(6px,3.2vw,52px)}
+.hero-foot .slidenav{grid-column:2;margin:0}
+.hero-foot .slidenav button{width:28px}
+.hero-contact{display:flex;align-items:center;gap:16px}
+.hc-call{display:inline-flex;align-items:center;gap:10px;min-height:44px;color:#fff;text-shadow:0 1px 12px rgba(0,10,20,.5)}
+.hc-call .i{width:18px;height:18px}
+.hc-call small{font-size:11.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#dfe6ec}
+.hc-call b{font-size:16px;font-weight:600;white-space:nowrap}
+.hc-call:hover b{text-decoration:underline;text-underline-offset:3px}
+.hc-sep{width:1px;height:28px;background:rgba(255,255,255,.35)}
+.hc-wa{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--wa);color:#fff;transition:transform .25s var(--ease)}
+.hc-wa:hover{transform:translateY(-2px)}
+.hc-wa .i{width:22px;height:22px}
+.hc-call:focus-visible,.hc-wa:focus-visible{outline-color:#fff}
+
+/* photo shading: dark on the left behind the copy, light top/bottom bands for the header and the bottom row */
+.hero-slides .slide::after,.hero-slides .slide[data-i]::after{background:linear-gradient(90deg,rgba(3,10,18,.8),rgba(3,10,18,.5) 32%,rgba(3,10,18,.1) 58%,transparent 72%),linear-gradient(180deg,rgba(3,10,18,.45),transparent 24%,transparent 74%,rgba(3,10,18,.5))}
+.hero::after{height:30%}
+/* landscape: the copy owns the left ~40% of the hero and each photo is fitted into the remaining right part
+   (--x onwards), so the vehicle never sits under the text, whatever the window's shape. The .ph box takes the
+   aspect of the visible crop (van/ship: the left 60% of their photo; plane: the right 78%), is centred
+   vertically, and is feathered on all sides into a blurred, darkened copy of the same photo that fills the hero. */
+@media (orientation:landscape){
+  .hero{--x:42%}
+  .hero-slides .slide::before{content:"";position:absolute;inset:-40px;background:var(--img) no-repeat;filter:blur(26px) brightness(.5) saturate(1.1)}
+  /* backdrop = a blown-up empty patch of the same photo (sky/sea), so no blurred copy of the vehicle shows behind the text */
+  .hero-slides .slide[data-i="0"]::before,.hero-slides .slide[data-i="1"]::before{background-size:250% auto;background-position:100% 50%}
+  .hero-slides .slide[data-i="2"]::before{background-size:450% auto;background-position:0 50%}
+  .hero-slides .slide[data-i] .ph{inset:auto;left:var(--x);right:0;top:50%;translate:0 -50%;width:auto;background-repeat:no-repeat;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 18%),linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(90deg,transparent,#000 18%),linear-gradient(180deg,transparent,#000 14%,#000 86%,transparent);mask-composite:intersect}
+  .hero-slides .slide[data-i="0"] .ph,.hero-slides .slide[data-i="1"] .ph{aspect-ratio:16/15;background-size:166.67% auto;background-position:0 0;transform-origin:40% 55%}
+  .hero-slides .slide[data-i="2"] .ph{aspect-ratio:25/18;background-size:128.2% auto;background-position:100% 0;transform-origin:45% 50%}
+  /* title sized to the copy column so it ends before the photo starts */
+  .hero .hero-copy .hero-title{font-size:clamp(30px,min(3.5vw,8vh),62px)}
+  .hero-copy .kicker{max-width:calc(var(--x) - 40px)}
+}
+@media (orientation:landscape) and (max-width:900px){.hero{--x:54%}} /* phones turned sideways: more room for the copy */
+/* portrait (phones, upright tablets): copy at the top, the whole photo in the band above the bottom row */
+@media (orientation:portrait){
+  .hero .hero-copy{margin:14px 0 auto}
+  .hero-slides .slide[data-i] .ph{top:auto;bottom:clamp(76px,11vh,120px);height:min(56vw,38%);translate:-50% 0}
+  .hero-slides .slide::after,.hero-slides .slide[data-i]::after{background:linear-gradient(180deg,rgba(3,10,18,.72),rgba(3,10,18,.4) 40%,transparent 58%,rgba(3,10,18,.45))}
+  /* dots centred above the contact row, clear of the floating WhatsApp button (bottom right) */
+  .hero-foot{grid-template-columns:1fr;justify-items:start;gap:10px;padding-left:6px}
+  .hero-foot .slidenav{grid-column:1;grid-row:1;justify-self:center}
+  .hero-slides .slide::before{filter:blur(26px) brightness(.42) saturate(1)}
+}
+@media (orientation:portrait) and (max-width:620px){html body .hero{min-height:max(100svh,740px)}}
+@media (max-width:620px){
+  .hero-copy .kicker{font-size:11px;letter-spacing:.16em;gap:10px}
+  .hero-copy .kicker::before{width:22px}
+  .hero-ctas .btn{flex:1 1 auto;padding:0 18px}
+  .hero-contact{gap:12px}
+  .hc-call small{display:none}
+  .hero-foot .slidenav button{width:22px}
+}
+@media (prefers-reduced-motion:no-preference){
+  .js .hero-ctas{opacity:0;animation:rise .9s var(--ease) .65s forwards}
+  .js .hero-foot{opacity:0;animation:rise .9s var(--ease) .8s forwards}
+}
+@media (min-width:1800px) and (min-height:980px){.hero-foot{zoom:1.2}}
+@media (min-width:2300px) and (min-height:1250px){.hero-foot{zoom:1.45}}
 
 /* Page change animation (View Transitions API). Only navigations that opt in animate: the tracking
    searches and "Track Shipment" links pass viewTransition (React Router). The old page fades out, the

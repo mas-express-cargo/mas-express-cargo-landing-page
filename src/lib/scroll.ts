@@ -37,9 +37,5 @@ export function scrollToId(id: string): boolean {
   const el = document.getElementById(id);
   if (!el) return false;
   scrollToElement(el);
-  // The tracking form: put the cursor in the tracking number field once the scroll settles.
-  if (id === 'hero-track') {
-    window.setTimeout(() => document.getElementById('trk')?.focus({ preventScroll: true }), 700);
-  }
   return true;
 }

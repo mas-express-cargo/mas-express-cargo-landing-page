@@ -7,6 +7,9 @@ export function IconSprite() {
         <symbol id="arrow" viewBox="0 0 24 24">
           <path d="M7 17 17 7M8 7h9v9" />
         </symbol>
+        <symbol id="arrow-r" viewBox="0 0 24 24">
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </symbol>
         <symbol id="check" viewBox="0 0 24 24">
           <path d="M20 6 9 17l-5-5" />
         </symbol>
@@ -38,6 +41,10 @@ export function IconSprite() {
           <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
           <circle cx="17" cy="18" r="2" />
           <circle cx="7" cy="18" r="2" />
+        </symbol>
+        <symbol id="box" viewBox="0 0 24 24">
+          <path d="M21 8 12 3 3 8v8l9 5 9-5V8Z" />
+          <path d="m3 8 9 5 9-5M12 13v8M7.5 5.5l9 5" />
         </symbol>
         <symbol id="warehouse" viewBox="0 0 24 24">
           <path d="M22 8.35V20a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.35A2 2 0 0 1 3.26 6.5l8-3.2a2 2 0 0 1 1.48 0l8 3.2A2 2 0 0 1 22 8.35ZM6 18h12M6 14h12" />
