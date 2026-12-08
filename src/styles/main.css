@@ -163,6 +163,17 @@ table.hist td.empty .i{display:block;width:26px;height:26px;margin:0 auto 8px;co
 .handover .ho-copy.ok{color:var(--brand)}
 .handover .ho-copy .i{width:16px;height:16px}
 .handover .ho-copied{font-size:12.5px;font-weight:500;color:var(--brand)}
+/* lookup failed: not found / invalid / unavailable (TrackingSection FailurePanel) */
+.trk-fail{display:flex;align-items:flex-start;gap:16px;background:var(--brand-tint);border:1px solid var(--line);border-radius:var(--r-md);padding:20px}
+.trk-fail .ic{width:42px;height:42px;border-radius:11px;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none}
+.trk-fail .ic .i{width:20px;height:20px}
+.trk-fail>div{flex:1;min-width:0}
+.trk-fail h3{font-size:17px;font-weight:500;color:var(--ink);margin-bottom:4px}
+.trk-fail p{font-size:14.5px;color:var(--ink);overflow-wrap:anywhere}
+.trk-fail p.hint{font-size:13.5px;color:var(--muted);margin-top:8px}
+.trk-fail p.hint a{color:var(--brand);font-weight:600;white-space:nowrap}
+.trk-fail.unavailable{background:var(--paper)}
+.trk-fail.unavailable .ic{background:var(--ink)}
 @media (max-width:620px){.handover{flex-wrap:wrap}.handover .btn{width:100%}}
 
 /* ---------- about ---------- */

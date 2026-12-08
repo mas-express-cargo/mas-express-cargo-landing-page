@@ -44,6 +44,24 @@ export interface TrackingResult {
 
 /** Shown in the result panel when the tracking service can't be reached (or isn't set up yet) */
 export const TRACKING_UNAVAILABLE = 'Online tracking is not available right now. Please call us on +971 800 4786.';
+export const TRACKING_NOT_FOUND = 'No shipment found with this tracking number.';
+export const TRACKING_INVALID = 'Enter a tracking number like MAS1234567890.';
+
+/** Why a lookup failed: no such shipment, not a tracking number, or the service is down / not set up */
+export type TrackingErrorKind = 'not_found' | 'invalid' | 'unavailable';
+
+/** Thrown by trackShipment; `message` is customer-facing */
+export class TrackingError extends Error {
+  readonly kind: TrackingErrorKind;
+  constructor(kind: TrackingErrorKind, message?: string) {
+    super(
+      message ||
+        (kind === 'not_found' ? TRACKING_NOT_FOUND : kind === 'invalid' ? TRACKING_INVALID : TRACKING_UNAVAILABLE),
+    );
+    this.name = 'TrackingError';
+    this.kind = kind;
+  }
+}
 
 /**
  * Billing app status → step in the progress bar (STEPS in components/tracking/TrackingSection.tsx).
@@ -120,23 +138,28 @@ const kg = (v?: string) => {
 export const normalizeTrackingNo = (no: string) => no.toUpperCase().replace(/[\s-]/g, '');
 
 /**
- * Look up a shipment in the MAS billing app. Throws an Error whose message is shown to the customer
+ * Look up a shipment in the MAS billing app. Throws a TrackingError whose message is shown to the customer
  * (not found, wrong format, or tracking not available).
  * The billing app sends shortened shipper / consignee names only (no phones, addresses or money).
  */
 export async function trackShipment(no: string): Promise<TrackingResult> {
   const id = normalizeTrackingNo(no);
-  if (!API_BASE) throw new Error(TRACKING_UNAVAILABLE);
+  if (!id) throw new TrackingError('invalid');
+  if (!API_BASE) throw new TrackingError('unavailable');
 
   let r: Response;
   try {
     r = await fetch(`${API_BASE}/api/track?id=${encodeURIComponent(id)}`, { headers: { Accept: 'application/json' } });
   } catch {
-    throw new Error(TRACKING_UNAVAILABLE);
+    throw new TrackingError('unavailable');
   }
-  const data = (await r.json().catch(() => null)) as (BillingTracking & { error?: string }) | null;
+  const data = (await r.json().catch(() => null)) as (Partial<BillingTracking> & { error?: string }) | null;
   // 400: not a tracking number; 404: no such shipment (the billing app words both)
-  if (!r.ok || !data) throw new Error(data?.error || TRACKING_UNAVAILABLE);
+  if (r.status === 404) throw new TrackingError('not_found', data?.error);
+  if (r.status === 400) throw new TrackingError('invalid', data?.error);
+  if (!r.ok) throw new TrackingError('unavailable');
+  // 200 but nothing in it (empty body, null, {} or no shipment id): treat as not found
+  if (!data || typeof data !== 'object' || !data.trackingId) throw new TrackingError('not_found', data?.error);
 
   const events = data.events ?? [];
   const stage = Math.max(-1, ...events.map((e) => STAGE[e.status] ?? -1));

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { PageHero } from '../components/ui/PageHero';
 import { Icon } from '../components/ui/Icon';
-import { TrackingSection } from '../components/tracking/TrackingSection';
-import { normalizeTrackingNo, trackShipment, TRACKING_UNAVAILABLE, type TrackingResult } from '../lib/api';
+import { TrackingSection, type TrackingFailure } from '../components/tracking/TrackingSection';
+import { normalizeTrackingNo, trackShipment, TrackingError, type TrackingResult } from '../lib/api';
 import { CONTACT, pageTitle } from '../lib/site';
 import { scrollToId } from '../lib/scroll';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
@@ -28,6 +28,7 @@ export default function TrackPage() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(linkedNo ?? '');
   const [result, setResult] = useState<TrackingResult | null>(null);
+  const [failure, setFailure] = useState<TrackingFailure | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   // bumps on every lookup (also a repeat of the same number) and drives the effect below
@@ -38,16 +39,17 @@ export default function TrackPage() {
     let alive = true;
     setLoading(true);
     trackShipment(linkedNo)
-      .then((r) => alive && setResult(r))
+      .then((r) => {
+        if (!alive) return;
+        setFailure(null);
+        setResult(r);
+      })
       .catch((e: unknown) => {
-        // not found / wrong format / not available: shown as the Last Status in the result panel
-        if (alive)
-          setResult({
-            no: normalizeTrackingNo(linkedNo),
-            stage: -1,
-            history: [],
-            lastStatus: e instanceof Error ? e.message : TRACKING_UNAVAILABLE,
-          });
+        // not found / wrong format / not available: the result panel shows an error card instead
+        if (!alive) return;
+        const err = e instanceof TrackingError ? e : new TrackingError('unavailable');
+        setResult(null);
+        setFailure({ no: normalizeTrackingNo(linkedNo), kind: err.kind, message: err.message });
       })
       .finally(() => {
         if (!alive) return;
@@ -119,7 +121,7 @@ export default function TrackPage() {
               </p>
             </form>
           </section>
-          <TrackingSection result={result} />
+          <TrackingSection result={result} failure={failure} />
         </div>
       </div>
     </>

@@ -24,6 +24,7 @@ export type IconName =
   | 'pin'
   | 'clock'
   | 'copy'
+  | 'alert'
   | 'wa'
   | 'fb'
   | 'xx'

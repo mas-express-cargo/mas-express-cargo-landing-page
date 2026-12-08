@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import type { Handover, TrackingResult } from '../../lib/api';
+import type { Handover, TrackingErrorKind, TrackingResult } from '../../lib/api';
+import { CONTACT } from '../../lib/site';
 import { Icon } from '../ui/Icon';
 
 // The order a shipment moves in (Departed → In Transit → Arrived → Customs Clearance at the destination).
@@ -16,8 +17,28 @@ const STEPS = [
 const show = (v: unknown) => (v != null && v !== '' ? String(v) : '—');
 const num = (i: number) => String(i + 1).padStart(2, '0');
 
+/** A lookup that came back empty or failed (see TrackingError in src/lib/api.ts) */
+export interface TrackingFailure {
+  no: string;
+  kind: TrackingErrorKind;
+  message: string;
+}
+
+const FAILURE_TITLE: Record<TrackingErrorKind, string> = {
+  not_found: 'Tracking number not found',
+  invalid: 'That doesn’t look like a tracking number',
+  unavailable: 'Tracking is unavailable right now',
+};
+
 /** Tracking result panel on /track; hidden (CSS) until a search has been made. */
-export function TrackingSection({ result }: { result: TrackingResult | null }) {
+export function TrackingSection({
+  result,
+  failure = null,
+}: {
+  result: TrackingResult | null;
+  failure?: TrackingFailure | null;
+}) {
+  if (!result && failure) return <FailurePanel f={failure} />;
   const r = result;
   const summary: [string, unknown][] = [
     ['Tracking No.', r?.no],
@@ -162,6 +183,45 @@ export function TrackingSection({ result }: { result: TrackingResult | null }) {
     </section>
   );
 }
+
+/** Replaces the result panel when the lookup found nothing, the number is malformed, or the service is down */
+const FailurePanel = ({ f }: { f: TrackingFailure }) => (
+  <section id="tracking" className="show" aria-live="polite">
+    <div className="wrap">
+      <div className="tbox">
+        <div className="tb-head">
+          <div>
+            <span className="eyebrow">Shipment Tracking</span>
+            <h2 className="big">
+              Track Your <em>Shipment</em>
+            </h2>
+          </div>
+          <div className="tb-badges">
+            <span className="tb-no">
+              <small>Tracking No.</small>
+              <b>{show(f.no)}</b>
+            </span>
+          </div>
+        </div>
+        <div className={`trk-fail ${f.kind}`} role="alert">
+          <span className="ic">
+            <Icon name={f.kind === 'unavailable' ? 'clock' : 'alert'} />
+          </span>
+          <div>
+            <h3>{FAILURE_TITLE[f.kind]}</h3>
+            <p>{f.message}</p>
+            {f.kind !== 'unavailable' && (
+              <p className="hint">
+                Check the number printed on your MAS invoice and try again, or call us toll free on{' '}
+                <a href={CONTACT.tollFree.href}>{CONTACT.tollFree.label}</a>.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+);
 
 /**
  * Shown once MAS has handed the shipment to the delivery company at the destination (both routes: MAS flies it and the
