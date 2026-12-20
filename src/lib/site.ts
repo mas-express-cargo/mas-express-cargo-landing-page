@@ -1,5 +1,5 @@
 /* Company contact data used across the site.
-   Wording and numbers come from www.masexpresscargo.com — do not change without client approval
+   Wording and numbers come from www.masexpresscargo.in — do not change without client approval
    (see docs/CONTENT.md). */
 
 /** The site's main address (canonical links, sitemap, share previews). Changing domain = change it here. No slash at the end. */

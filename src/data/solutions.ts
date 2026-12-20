@@ -1,4 +1,4 @@
-/* Solution pages — content as on www.masexpresscargo.com/solution/<slug>/ (synced 2026-10-21, see docs/CONTENT.md).
+/* Solution pages — content as on www.masexpresscargo.in/solution/<slug>/ (synced 2026-10-21, see docs/CONTENT.md).
    Each entry renders through pages/SolutionPage.tsx at /solution/<slug> (same path as the live site).
    The live pages are a title, the paragraphs below and one photo. Do not paraphrase the copy. */
 

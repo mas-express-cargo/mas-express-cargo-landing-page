@@ -1,7 +1,7 @@
 # Project overview
 
 **Client:** MAS Express Cargo L.L.C — Warehouse 08, Industrial Area 17, near Diana Trade, Sharjah, UAE. Tagline: "From your doorstep to their smile".
-**Goal:** replace masexpresscargo.com's front end with a faster, more modern red-and-white design, **keeping all text and contact details identical**, then add a working shipment-tracking system.
+**Goal:** replace masexpresscargo.in's front end with a faster, more modern red-and-white design, **keeping all text and contact details identical**, then add a working shipment-tracking system.
 
 ## Scope
 

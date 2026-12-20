@@ -4,7 +4,7 @@
    Contract: docs/TRACKING_API.md
    ------------------------------------------------------------------ */
 
-// The MAS billing app, which keeps the shipments, e.g. https://billing.masexpresscargo.com (no trailing slash).
+// The MAS billing app, which keeps the shipments, e.g. https://billing.masexpresscargo.in (no trailing slash).
 // Set API_BASE in .env.local and on Vercel. Empty = tracking shows "not available yet".
 export const API_BASE = (import.meta.env.API_BASE ?? '').replace(/\/+$/, '');
 

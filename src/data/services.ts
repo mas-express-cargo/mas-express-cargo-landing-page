@@ -1,4 +1,4 @@
-/* Service pages — content as on www.masexpresscargo.com (synced 2026-10-21, see docs/CONTENT.md).
+/* Service pages — content as on www.masexpresscargo.in (synced 2026-10-21, see docs/CONTENT.md).
    Each entry renders through pages/ServicePage.tsx at /<slug>. Adding a service = adding an entry here
    (plus its header photo in public/img/pages/). Do not paraphrase the copy. */
 

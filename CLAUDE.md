@@ -33,7 +33,7 @@ public/                    img/{brand,hero,services,sections,pages,clients}, vid
 
 ## Rules that matter
 
-1. **Content fidelity:** wording comes from the original masexpresscargo.com. Do not rewrite copy, contact details or stats unless asked. Copy lives in `src/data/*.ts` and the home section components. Known source inconsistencies are listed in `docs/CONTENT.md` — don't silently "fix" them.
+1. **Content fidelity:** wording comes from the original masexpresscargo.in. Do not rewrite copy, contact details or stats unless asked. Copy lives in `src/data/*.ts` and the home section components. Known source inconsistencies are listed in `docs/CONTENT.md` — don't silently "fix" them.
 2. **Design tokens:** use the CSS variables in `src/styles/main.css` `:root` (`--brand #E31E24`, `--brand-deep`, `--ink`, `--paper`, radii `--r-lg/md/sm`). No new hard-coded colours. Keep existing class names — the CSS targets them.
 3. **Routing:** add routes only in `src/router.tsx`. Internal links use `<Link to="/path">`; links to a section use `<HashLink hash="pickup">` (scrolls if the section is on the page, otherwise goes to `/#pickup`). Never use plain `<a href="/…">` for internal pages.
 4. **Backend calls only in `src/lib/api.ts`** (`trackShipment`, `submitPickup`, `submitApplication`). Don't `fetch` from elsewhere.
