@@ -10,7 +10,8 @@ Marketing site for MAS Express Cargo L.L.C (Sharjah, UAE). **React 19 + TypeScri
 
 ```
 index.html                 single HTML entry (fonts, #root)
-src/main.tsx               mounts <RouterProvider>, imports the two stylesheets
+src/main.tsx               mounts <RouterProvider> (takes over the pre-rendered HTML), imports the two stylesheets
+src/entry-server.tsx       build time only: renders a route to HTML for scripts/prerender.mjs
 src/router.tsx             ALL routes (+ legacy .html redirects, 404)
 src/components/layout/     RootLayout (shell), Header, Footer, WhatsAppWidget, IconSprite, ScrollManager
 src/components/ui/         Icon, HashLink, PageHero, Heading/SectionHead, PickupForm, CountUp, TestimonialCard, TestimonialsSplit
@@ -28,7 +29,7 @@ public/                    img/{brand,hero,services,sections,pages,clients}, vid
 
 ## Commands
 
-`npm run dev` (5173) · `npm run build` (type-check + build to `dist/`) · `npm run preview` (4173) · `npm run typecheck` · `npm run format` / `format:check`
+`npm run dev` (5173) · `npm run build` (type-check + build to `dist/` + pre-render every page, sitemap, robots) · `npm run preview` (4173) · `npm run typecheck` · `npm run format` / `format:check`
 
 ## Rules that matter
 
@@ -41,6 +42,7 @@ public/                    img/{brand,hero,services,sections,pages,clients}, vid
 7. **Effects must clean up.** Pages mount/unmount on navigation (`<main>` is keyed by path). Any listener, observer, timer or class on `<html>` added in an effect must be removed in its cleanup (see `useHomeScroll`).
 8. **Accessibility/motion:** keep `prefers-reduced-motion` fallbacks, visible focus rings, alt text, 44px-ish touch targets. Test at 390px and 1440px; there must be no horizontal overflow.
 9. Home sections are "stacking cards" on ≥900px (`html.stackmode`, `hooks/useHomeScroll.ts`). Service and company pages get `main.inner` and a normal flow layout.
+10. **Pre-rendering:** the first render must not read `window`, `matchMedia`, the date or random numbers (hydration error): use `useClientValue` / `useMediaQuery` or an effect. Every page calls `useDocumentMeta`; schema data is in `src/lib/seo.ts`, the domain is `SITE_URL` in `src/lib/site.ts`.
 
 ## Definition of done for a change
 

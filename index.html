@@ -19,6 +19,13 @@
     />
     <script>
       document.documentElement.classList.add('js');
+      // First visit: cover the page until the logo intro (IntroSplash) takes over, at most 4 seconds
+      try {
+        if (!sessionStorage.getItem('mas-intro-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('intro-wait');
+          setTimeout(() => document.documentElement.classList.remove('intro-wait'), 4000);
+        }
+      } catch {}
     </script>
   </head>
   <body id="top">

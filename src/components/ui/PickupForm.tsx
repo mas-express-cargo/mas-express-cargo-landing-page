@@ -4,6 +4,7 @@ import { Icon } from './Icon';
 import { Select } from './Select';
 import { DatePicker } from './DatePicker';
 import { branches, branchGeo } from '../../data/company';
+import { useClientValue } from '../../hooks/useClientValue';
 
 export const SHIPMENT_MODES = ['Air Freight', 'Sea Freight', 'Land Transport'] as const;
 export type ShipmentMode = (typeof SHIPMENT_MODES)[number];
@@ -39,7 +40,7 @@ const fmtBranch = (v: string) => `${v}, ${REGION.get(v)}`;
 const BRANCH_WA = new Map(branches.map((b) => [b.name, b.whatsapp ?? '']));
 
 type LatLng = [number, number];
-const HAS_GEO = typeof navigator !== 'undefined' && 'geolocation' in navigator;
+const hasGeo = () => 'geolocation' in navigator;
 
 /** Straight-line (haversine) distance in km. */
 function kmBetween([lat1, lng1]: LatLng, [lat2, lng2]: LatLng) {
@@ -80,6 +81,7 @@ export function PickupForm({
   const [msg, setMsg] = useState('');
   const [pos, setPos] = useState<LatLng | null>(null);
   const [locating, setLocating] = useState(false);
+  const canLocate = useClientValue(hasGeo, false);
 
   // Distance to each branch once the visitor shares their location; the list is then sorted nearest first.
   const dist = useMemo(() => {
@@ -120,7 +122,7 @@ export function PickupForm({
 
   // If location was already allowed on an earlier visit, sort by distance straight away (no prompt).
   useEffect(() => {
-    if (!HAS_GEO || !navigator.permissions) return;
+    if (!hasGeo() || !navigator.permissions) return;
     let live = true;
     navigator.permissions
       .query({ name: 'geolocation' })
@@ -155,7 +157,7 @@ export function PickupForm({
       <div className="fld full">
         <div className="lbl-row">
           <label htmlFor="pbranch">Branch</label>
-          {HAS_GEO && (
+          {canLocate && (
             <button type="button" className="near" onClick={locate} disabled={locating}>
               <Icon name="pin" />
               {locating ? 'Locating…' : pos ? 'Nearest first' : 'Use my location'}

@@ -17,13 +17,14 @@ import { useReveal } from '../hooks/useReveal';
  * <main> is keyed by path, so a new number is a fresh mount; the same number again is re-fetched by `search`.
  */
 export default function TrackPage() {
+  const { no: linkedNo } = useParams();
   useDocumentMeta(
     pageTitle('Track Your Shipment'),
     'Track your MAS Express Cargo shipment: enter your tracking number to see its latest status and history.',
+    !!linkedNo, // one customer's shipment: not for search engines
   );
   useReveal('inner');
 
-  const { no: linkedNo } = useParams();
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(linkedNo ?? '');

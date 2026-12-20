@@ -10,7 +10,7 @@ Migrated on 2026-10-21 from the earlier vanilla multi-page Vite build. Markup, c
 
 ```
 index.html            single HTML entry: meta, fonts, html.js flag, <div id="root">
-src/main.tsx          createRoot + <RouterProvider>; imports styles/main.css and styles/inner.css
+src/main.tsx          hydrateRoot / createRoot + <RouterProvider>; imports styles/main.css and styles/inner.css
 src/router.tsx        route table (see below)
 src/components/
   layout/             RootLayout · Header · Footer (+ Socials) · WhatsAppWidget · IconSprite · ScrollManager
@@ -26,7 +26,8 @@ src/hooks/            useHomeScroll · useReveal · useDocumentMeta
 src/lib/              api.ts · site.ts · scroll.ts · activeSection.ts
 src/styles/           main.css (global + home) · inner.css (service/company pages, scoped with main.inner)
 public/               img/{brand,hero,services,sections,pages,clients} · video · _redirects
-vercel.json           SPA rewrite + legacy redirects for Vercel
+scripts/prerender.mjs  writes every page's HTML, sitemap.xml and robots.txt after the build
+vercel.json           clean URLs, /track/<no> rewrite, legacy redirects for Vercel
 ```
 
 ## Routing
@@ -49,7 +50,7 @@ vercel.json           SPA rewrite + legacy redirects for Vercel
 
 **Scrolling:** `ScrollManager` sets `history.scrollRestoration = 'manual'` and, on every location change: new page → top; URL with a hash → that section (one frame after mount, through `lib/scroll.ts`); back/forward → the saved position of that history entry.
 
-**SPA fallback:** Vite dev and preview serve `index.html` for unknown paths. Production hosts need the same — `public/_redirects` (Netlify / Cloudflare Pages) and `vercel.json` provide it plus 301s for the old `.html` URLs.
+**Pre-rendering:** `npm run build` ends with `scripts/prerender.mjs`, which renders every route of `src/router.tsx` to its own HTML file (`dist/air-freight.html`, …) through `src/entry-server.tsx`, with title, description, canonical, Open Graph tags and JSON-LD (`src/lib/seo.ts`), plus `404.html`, `track-shell.html` (for `/track/<no>`), `sitemap.xml` and `robots.txt`. In the browser `main.tsx` takes that HTML over (`hydrateRoot`). So the first render must not read `window`, `matchMedia`, the date or random numbers: use `useClientValue` / `useMediaQuery` (`src/hooks/useClientValue.ts`) or an effect. Vite dev still serves one shell for every path. `public/_redirects` and `vercel.json` hold the `/track/<no>` rewrite and the 301s for the old `.html` URLs.
 
 ## Page anatomy
 

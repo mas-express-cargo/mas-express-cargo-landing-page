@@ -4,14 +4,14 @@
 
 `npm ci && npm run build` (type-check + Vite build) → static files in `dist/`. Node 20.19+ or 22.12+.
 
-This is a **single-page app**: every URL (`/air-freight`, `/about`, …) must serve `dist/index.html`, and React Router renders the page. Any static host works as long as it has this "SPA fallback". Without it, opening a deep link or refreshing a page gives the host's 404.
+The build writes **one HTML file per page** (`dist/air-freight.html`, …), so the host must serve `/air-freight` from `air-freight.html` (clean URLs), unknown addresses from `404.html` with status 404, and `/track/<no>` from `track-shell.html`. Do **not** add a catch-all to `index.html`: every wrong address would then answer 200 with the home page.
 
-| Host                      | Fallback + redirects                                                                     |
-| ------------------------- | ---------------------------------------------------------------------------------------- |
-| Netlify, Cloudflare Pages | `public/_redirects` (copied to `dist/`) — legacy `.html` 301s, then `/* /index.html 200` |
-| Vercel                    | `vercel.json` — same redirects + rewrite to `/index.html`, long cache for `/assets/*`    |
-| Nginx (VPS)               | `try_files $uri $uri/ /index.html;` and `return 301` rules for the old `.html` paths     |
-| Apache                    | `FallbackResource /index.html` in `.htaccess`                                            |
+| Host                      | Clean URLs, `/track/<no>` and redirects                                                                                                                                  |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Netlify, Cloudflare Pages | clean URLs and `404.html` are automatic; `public/_redirects` has the legacy `.html` 301s and `/track/*`                                                                  |
+| Vercel                    | `vercel.json`: `cleanUrls`, the same redirects, the `/track/:no` rewrite, long cache for `/assets/*`                                                                     |
+| Nginx (VPS)               | `try_files $uri $uri.html =404;`, `error_page 404 /404.html;`, `location /track/ { try_files /track-shell.html =404; }` and `return 301` rules for the old `.html` paths |
+| Apache                    | the same with `RewriteRule` and `ErrorDocument 404 /404.html`                                                                                                            |
 
 ## Recommended hosts
 
@@ -25,7 +25,7 @@ Cloudflare Pages · Netlify · Vercel (all free tiers suit this site; global CDN
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | Framework        | `vite` · install `npm ci` · build `npm run build` · output `dist`                                                                              |
 | Node             | from `package.json` `engines` (20.19+ / 22.x)                                                                                                  |
-| SPA fallback     | every path except `/assets/*`, `/img/*`, `/video/*` → `/index.html` (a missing image is a real 404, not the app)                               |
+| Pages            | `cleanUrls`: each page from its own HTML file · `/track/<no>` → `/track-shell` · anything else → `404.html` with status 404                    |
 | Redirects        | old `.html` URLs → clean URLs (308 permanent); `trailingSlash: false` (`/about/` → `/about`)                                                   |
 | Cache            | `/assets/*` 1 year immutable (hashed) · `/img/*`, `/video/*` 1 day + 7 days stale-while-revalidate · HTML: Vercel default (always revalidated) |
 | Security headers | `nosniff`, `Referrer-Policy`, `X-Frame-Options: SAMEORIGIN`, `Permissions-Policy`, HSTS                                                        |
@@ -36,7 +36,7 @@ Cloudflare Pages · Netlify · Vercel (all free tiers suit this site; global CDN
 4. Settings → Domains: add `masexpresscargo.com` and `www.masexpresscargo.com`, set www as primary (apex redirects to it), then point DNS as Vercel shows (A `76.76.21.21` for apex, CNAME `cname.vercel-dns.com` for www). HTTPS is automatic.
 5. Check the preview URL against TESTING_QA.md before switching DNS; keep the old site live until then.
 
-Not set yet: a Content-Security-Policy (add once the API domain is known — it must allow `connect-src` to `API_BASE`, Google Fonts in `style-src`/`font-src`). Unknown URLs render the app's 404 page but return HTTP 200 (normal for an SPA; pre-rendering, 5.4, fixes it).
+Not set yet: a Content-Security-Policy (add once the API domain is known — it must allow `connect-src` to `API_BASE`, Google Fonts in `style-src`/`font-src`).
 
 ## Steps (Cloudflare Pages / Netlify style)
 
@@ -50,9 +50,9 @@ Not set yet: a Content-Security-Policy (add once the API domain is known — it 
 
 Decided: the site uses clean URLs (`/air-freight`, `/about`, …), matching the old WordPress paths (`/air-freight/` also works — React Router accepts the trailing slash). The `.html` addresses of the interim multi-page build redirect (301 at the host, `<Navigate>` in the app as a fallback). Before launch, add 301s for any other old WordPress URL that changes (e.g. `/solution/...` once the Solutions pages exist).
 
-## SEO note
+## SEO
 
-The HTML for every route is the same shell until JavaScript runs. Google renders JavaScript, but social previews (Open Graph) and some crawlers do not. Before launch, pre-render each route at build time (Implementation Plan 5.4) so every URL ships its own title, description and content.
+Every page ships its own title, description, canonical address, share preview, text and JSON-LD (see ARCHITECTURE.md, Pre-rendering). The domain is `SITE_URL` in `src/lib/site.ts` (`https://masexpresscargo.in`): **changing domain means changing it there** and redirecting the old one. Redirect `www` to the main address at the host. After deploying, submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
 ## CI (GitHub Actions, optional)
 

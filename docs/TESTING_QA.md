@@ -26,7 +26,7 @@ Performance ≥ 90 · LCP < 2.5 s · CLS < 0.1 · TBT < 200 ms. Levers: WebP/AVI
 
 ## SEO
 
-Unique `<title>` and meta description per route (set client-side by `useDocumentMeta`; pre-render routes so they are in the served HTML — Implementation Plan 5.4) · add canonical URLs, Open Graph/Twitter tags, `sitemap.xml`, `robots.txt` · JSON-LD (`LocalBusiness`/`Organization` with address and phones; `Service` on service pages; `FAQPage` on GCC Road Transport) · keep one H1 per page.
+Built in by `scripts/prerender.mjs`: each page's HTML has its own title, description, canonical, Open Graph tags, text and JSON-LD (`LocalBusiness` everywhere, `Service` on service / solution pages, `FAQPage` where the page shows a FAQ). Check after a build: View Page Source shows the page's text · an unknown address returns status 404 · `/sitemap.xml` and `/robots.txt` open · no React hydration error (#418) in the console · keep one H1 per page.
 
 ## Cross-browser
 

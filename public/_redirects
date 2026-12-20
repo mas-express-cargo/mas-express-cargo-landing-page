@@ -11,5 +11,5 @@
 /our-branches.html        /our-branches         301
 /careers.html             /careers              301
 
-# Single-page app: every other path is handled by React Router
-/*                        /index.html           200
+# Every page has its own HTML file; unknown paths get 404.html. Only /track/<no> is worked out in the browser
+/track/*                  /track-shell          200

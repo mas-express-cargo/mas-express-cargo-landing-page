@@ -846,6 +846,8 @@ html.stackmode .stack:not(.hero){min-height:calc(100vh - 16px);min-height:calc(1
    off behind the letters; S + "EA CARGO" held 5.7–7.2s · 7.4–8.4s wings + tagline. Keyframe % = seconds / 8.8.
    Carriers and the sling are box-sized, so their translate % matches the letters'. */
 html.intro-lock{overflow:hidden}
+/* same colour as .intro, until the script has loaded (index.html) */
+html.intro-wait::before{content:'';position:fixed;inset:0;z-index:1000;background:var(--ink)}
 .intro{position:fixed;inset:0;z-index:1000;overflow:hidden;display:grid;place-items:center;padding:16px;cursor:pointer;background:var(--ink);--hz:calc(50% + min(84vw,720px)*.0938);animation:introOut .6s var(--ease) 8.8s forwards}
 @keyframes introOut{to{opacity:0;visibility:hidden}}
 .intro-logo{position:relative;z-index:1;width:min(84vw,720px);aspect-ratio:1865/324;container-type:inline-size}

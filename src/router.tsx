@@ -1,4 +1,4 @@
-import { createBrowserRouter, Navigate, type RouteObject } from 'react-router';
+import { Navigate, type RouteObject } from 'react-router';
 import RootLayout from './components/layout/RootLayout';
 import HomePage from './pages/HomePage';
 import ServicePage from './pages/ServicePage';
@@ -67,5 +67,3 @@ export const routes: RouteObject[] = [
     ],
   },
 ];
-
-export const router = createBrowserRouter(routes);

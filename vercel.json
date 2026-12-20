@@ -4,6 +4,7 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
     { "source": "/index.html", "destination": "/", "permanent": true },
@@ -17,7 +18,7 @@
     { "source": "/our-branches.html", "destination": "/our-branches", "permanent": true },
     { "source": "/careers.html", "destination": "/careers", "permanent": true }
   ],
-  "rewrites": [{ "source": "/((?!assets/|img/|video/).*)", "destination": "/index.html" }],
+  "rewrites": [{ "source": "/track/:no", "destination": "/track-shell" }],
   "headers": [
     {
       "source": "/(.*)",

@@ -7,7 +7,7 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 /** Shown for any URL that has no route. */
 export default function NotFoundPage() {
-  useDocumentMeta(pageTitle('Page not found'), 'The page you are looking for could not be found.');
+  useDocumentMeta(pageTitle('Page not found'), 'The page you are looking for could not be found.', true);
 
   return (
     <PageHero

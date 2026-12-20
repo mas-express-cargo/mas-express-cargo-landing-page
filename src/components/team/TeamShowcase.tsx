@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import { Icon } from '../ui/Icon';
 import { FlapText } from './FlapText';
 import { initials, teamGroups } from '../../data/company';
+import { useMediaQuery } from '../../hooks/useClientValue';
 
 const AUTOPLAY_MS = 6000; // keep in sync with .crew-time in inner.css
 const WIDE = '(min-width:900px)';
@@ -39,8 +40,9 @@ function NoPhoto({ name }: { name: string }) {
 export function TeamShowcase() {
   const [team, setTeam] = useState(0);
   const [open, setOpen] = useState(0);
-  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
-  const [auto, setAuto] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const wide = useMediaQuery(WIDE);
+  const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const [auto, setAuto] = useState(true);
   const [held, setHeld] = useState(false); // hover or focus
   const [visible, setVisible] = useState(false);
   const [started, setStarted] = useState(false); // has been on screen at least once
@@ -52,7 +54,7 @@ export function TeamShowcase() {
 
   const teams = teamGroups.length;
   const { members } = teamGroups[team];
-  const playing = auto && wide && !held && visible && !hidden;
+  const playing = auto && !reduced && wide && !held && visible && !hidden;
 
   useEffect(() => {
     const el = rootRef.current;
@@ -65,14 +67,10 @@ export function TeamShowcase() {
       { threshold: 0.25 },
     );
     io.observe(el);
-    const mq = window.matchMedia(WIDE);
-    const onMq = () => setWide(mq.matches);
     const onVis = () => setHidden(document.hidden);
-    mq.addEventListener('change', onMq);
     document.addEventListener('visibilitychange', onVis);
     return () => {
       io.disconnect();
-      mq.removeEventListener('change', onMq);
       document.removeEventListener('visibilitychange', onVis);
       window.clearTimeout(intent.current);
     };

@@ -2,6 +2,9 @@
    Wording and numbers come from www.masexpresscargo.com — do not change without client approval
    (see docs/CONTENT.md). */
 
+/** The site's main address (canonical links, sitemap, share previews). Changing domain = change it here. No slash at the end. */
+export const SITE_URL = 'https://masexpresscargo.in';
+
 export const SITE_NAME = 'MAS Express Cargo L.L.C';
 
 export const CONTACT = {

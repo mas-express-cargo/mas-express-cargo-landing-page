@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useClientValue } from '../../hooks/useClientValue';
 import { ContainerShip, Jet } from './IntroVehicles';
 import { IntroBackdrop } from './IntroBackdrop';
 
@@ -18,6 +19,10 @@ const seen = () => {
   }
 };
 
+/** Decided once per page load: the effect below marks the intro as seen while it is still playing. */
+let wanted: boolean | undefined;
+const isWanted = () => (wanted ??= !seen() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
 /**
  * Logo intro, once per browser session. M stands up → a wide-body jet flies in with A swinging on one
  * rope, lowers it to the ground, reels the rope in and climbs away; "IR CARGO" writes out after the A →
@@ -27,9 +32,11 @@ const seen = () => {
  * is CSS (main.css, "logo intro"). Skipped under prefers-reduced-motion; click, Skip or Escape ends it.
  */
 export function IntroSplash() {
-  const [show, setShow] = useState(() => !seen() && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [done, setDone] = useState(false);
+  const show = useClientValue(isWanted, false) && !done;
 
   useEffect(() => {
+    document.documentElement.classList.remove('intro-wait'); // index.html: the cover until this has loaded
     if (!show) return;
     try {
       sessionStorage.setItem(KEY, '1');
@@ -38,7 +45,7 @@ export function IntroSplash() {
     }
     const html = document.documentElement;
     html.classList.add('intro-lock');
-    const end = () => setShow(false);
+    const end = () => setDone(true);
     const timer = window.setTimeout(end, TOTAL_MS);
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && end();
     window.addEventListener('keydown', onKey);
@@ -52,7 +59,7 @@ export function IntroSplash() {
   if (!show) return null;
 
   return (
-    <div className="intro" onClick={() => setShow(false)}>
+    <div className="intro" onClick={() => setDone(true)}>
       <IntroBackdrop />
       <div className="intro-logo" role="img" aria-label="MAS Express Cargo L.L.C">
         <img className="iw iw-l" src="/img/brand/logo-wing-left.png" alt="" />
@@ -88,7 +95,7 @@ export function IntroSplash() {
         </div>
         <img className="iw iw-r" src="/img/brand/logo-wing-right.png" alt="" />
       </div>
-      <button type="button" className="intro-skip" onClick={() => setShow(false)}>
+      <button type="button" className="intro-skip" onClick={() => setDone(true)}>
         Skip intro
       </button>
     </div>
