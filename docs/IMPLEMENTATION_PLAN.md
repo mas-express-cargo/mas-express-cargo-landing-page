@@ -1,7 +1,7 @@
 # Implementation plan — from today to production
 
 **Status (2026-10-21):** React + TypeScript + React Router single-page app (Vite 7). Home, 5 service pages and 4 company pages (About, Our Team, Our Branches, Careers) built with the live site's exact wording, plus a 404 page; clean URLs with redirects from the old `.html` paths. Tracking, pickup and careers forms work with placeholder logic (email drafts) until the backend exists.
-**Target:** live site at www.masexpresscargo.com with working tracking, pickup requests, all pages, SEO, monitoring.
+**Target:** live site at masexpresscargo.in with working tracking, pickup requests, all pages, SEO, monitoring.
 Effort is for one developer working with Claude Code. Phases 1–2 and 5 can overlap with the backend work in 3–4.
 
 ---

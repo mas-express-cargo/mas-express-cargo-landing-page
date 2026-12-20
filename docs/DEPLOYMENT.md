@@ -13,7 +13,19 @@ The build writes **one HTML file per page** (`dist/air-freight.html`, …), so t
 | Nginx (VPS)               | `try_files $uri $uri.html =404;`, `error_page 404 /404.html;`, `location /track/ { try_files /track-shell.html =404; }` and `return 301` rules for the old `.html` paths |
 | Apache                    | the same with `RewriteRule` and `ErrorDocument 404 /404.html`                                                                                                            |
 
-## Recommended hosts
+## Current host: AWS + Caddy
+
+`masexpresscargo.in` runs on an AWS server with Caddy as the web server (HTTPS certificates are automatic). The site's rules are in `deploy/Caddyfile`.
+
+1. Run `npm ci && npm run build` with the production `API_BASE` set (it is baked in at build time).
+2. Copy the **contents** of `dist/` to `/var/www/mas-website` on the server.
+3. First time only: back up the server's Caddyfile, replace the block for this domain with `deploy/Caddyfile` (leave the `cargo.management` block as it is). Needs Caddy 2.8 or newer (`caddy version`).
+4. Check the config, then apply it: `caddy validate --config /etc/caddy/Caddyfile`, then `sudo systemctl reload caddy` (if Caddy runs in Docker, run `caddy validate` and `caddy reload` inside the container).
+5. Check: `/about` shows the About page's own title in the page source · `/sitemap.xml` is XML · a wrong address answers 404 · `/track/<no>` opens · `www` redirects to `masexpresscargo.in`.
+
+Upload the new build **before** changing the config: the rules need the per-page HTML files.
+
+## Other hosts
 
 Cloudflare Pages · Netlify · Vercel (all free tiers suit this site; global CDN + HTTPS automatic). A UAE VPS with Nginx also works.
 
@@ -33,7 +45,7 @@ Cloudflare Pages · Netlify · Vercel (all free tiers suit this site; global CDN
 1. Push the repo to GitHub (Vercel deploys `main` to production and every PR / branch to a preview URL).
 2. vercel.com → Add New → Project → import the repo. Root directory: the folder containing `package.json` (`mas-vite` if the repo root is one level up). Leave build settings on defaults — `vercel.json` sets them.
 3. Settings → Environment Variables: `API_BASE` for Production and Preview (leave empty until the backend exists — the forms fall back to email drafts). Vars exposed to the browser (`API_BASE`, `VITE_*` — see `envPrefix` in `vite.config.ts`) are baked in at build time, so redeploy after changing one.
-4. Settings → Domains: add `masexpresscargo.com` and `www.masexpresscargo.com`, set www as primary (apex redirects to it), then point DNS as Vercel shows (A `76.76.21.21` for apex, CNAME `cname.vercel-dns.com` for www). HTTPS is automatic.
+4. Settings → Domains: add `masexpresscargo.in` and `www.masexpresscargo.in`, set `masexpresscargo.in` as primary (www redirects to it), then point DNS as Vercel shows (A `76.76.21.21` for apex, CNAME `cname.vercel-dns.com` for www). HTTPS is automatic.
 5. Check the preview URL against TESTING_QA.md before switching DNS; keep the old site live until then.
 
 Not set yet: a Content-Security-Policy (add once the API domain is known — it must allow `connect-src` to `API_BASE`, Google Fonts in `style-src`/`font-src`).
@@ -43,7 +55,7 @@ Not set yet: a Content-Security-Policy (add once the API domain is known — it 
 1. Push the repo to GitHub.
 2. Create a project from the repo. Build command `npm run build`, output directory `dist`.
 3. Add env var `API_BASE` (production API URL).
-4. Attach domain `www.masexpresscargo.com`; update DNS (CNAME) once approved; redirect apex → www.
+4. Attach domain `masexpresscargo.in`; update DNS once approved; redirect www → apex.
 5. Keep the old site live until QA passes.
 
 ## Clean URLs
