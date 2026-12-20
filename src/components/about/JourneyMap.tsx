@@ -5,9 +5,9 @@ import { useEffect, useState, type CSSProperties } from 'react';
 
    An azimuthal projection centred on Dubai: each pin sits at its true compass bearing from Dubai, and its
    distance from the centre grows with the square root of the real distance (so the nearby Middle East and
-   South Asia pins aren't squashed into the middle). Names sit in a column on each side of the map at the height
-   where the pin's direction meets the map edge (nudged apart where they would collide, e.g. Europe), joined to
-   the pin by a leader line.
+   South Asia pins aren't squashed into the middle). Names sit on a frame around the map (a row above, a row
+   below, a column each side) where the pin's direction meets the frame, spread apart where they would collide
+   (e.g. Europe), and joined to the pin by a leader line.
 
    DESTINATIONS is the client's list of the countries/regions MAS ships to. Regions use one representative
    city as the pin (noted below). Add or move a destination here and its route, pin and label follow. */
@@ -37,13 +37,11 @@ export const DESTINATIONS: { name: string; lat: number; lon: number }[] = [
   { name: 'Far East', lat: 35.6762, lon: 139.6503 }, // Tokyo
 ];
 
-const W = 600;
-const H = 520;
+const W = 680;
+const H = 600;
 const CX = W / 2;
 const CY = H / 2;
-const R = 172; // map radius
-const COL = R + 16; // label columns sit this far left/right of the centre
-const ROW = 19; // minimum vertical distance between labels in a column
+const R = 180; // map radius
 const MAX_KM = 15000; // distance at the edge of the map
 const rad = (d: number) => (d * Math.PI) / 180;
 const deg = (r: number) => (r * 180) / Math.PI;
@@ -63,40 +61,105 @@ function fromDubai(lat: number, lon: number) {
   return { km, bearing: (b + 360) % 360 };
 }
 
-/** Label heights for one column: start at each label's ideal height, then push neighbours apart (at least ROW)
-    by merging touching labels into evenly spaced groups centred on their ideal heights; keep inside the box. */
-function stack(ideal: number[]) {
-  const order = ideal.map((y, i) => ({ y, i })).sort((p, q) => p.y - q.y);
-  let groups = order.map((o) => ({ items: [o], mean: o.y }));
-  const top = (g: (typeof groups)[number]) =>
-    Math.min(Math.max(g.mean - ((g.items.length - 1) * ROW) / 2, 22), H - 12 - (g.items.length - 1) * ROW);
+/* Labels sit on a frame around the map: a row above it, a row below it and a column on each side, so the space
+   above and below the map is used too. Each label starts where its pin's direction meets the frame, then
+   crowded neighbours are pushed apart along the frame (keeping their order), and a leader joins label and pin. */
+const FRAME = { l: CX - R - 22, r: CX + R + 22, t: 62, b: H - 44 };
+const FW = FRAME.r - FRAME.l;
+const FH = FRAME.b - FRAME.t;
+const PERIM = 2 * (FW + FH);
+type Side = 'top' | 'right' | 'bottom' | 'left';
+
+/** perimeter position (clockwise from the top-left corner) -> point and side */
+function onFrame(s: number): { x: number; y: number; side: Side } {
+  s = ((s % PERIM) + PERIM) % PERIM;
+  if (s < FW) return { x: FRAME.l + s, y: FRAME.t, side: 'top' };
+  s -= FW;
+  if (s < FH) return { x: FRAME.r, y: FRAME.t + s, side: 'right' };
+  s -= FH;
+  if (s < FW) return { x: FRAME.r - s, y: FRAME.b, side: 'bottom' };
+  s -= FW;
+  return { x: FRAME.l, y: FRAME.b - s, side: 'left' };
+}
+
+/** where the ray from the centre at this bearing leaves the frame, as a perimeter position */
+function frameAt(bearing: number) {
+  const dx = Math.sin(rad(bearing));
+  const dy = -Math.cos(rad(bearing));
+  const ts = [
+    dx > 0 ? (FRAME.r - CX) / dx : Infinity,
+    dx < 0 ? (FRAME.l - CX) / dx : Infinity,
+    dy < 0 ? (FRAME.t - CY) / dy : Infinity,
+    dy > 0 ? (FRAME.b - CY) / dy : Infinity,
+  ];
+  const t = Math.min(...ts);
+  const [x, y] = [CX + dx * t, CY + dy * t];
+  if (t === ts[2]) return x - FRAME.l; // top
+  if (t === ts[0]) return FW + (y - FRAME.t); // right
+  if (t === ts[3]) return FW + FH + (FRAME.r - x); // bottom
+  return 2 * FW + FH + (FRAME.b - y); // left
+}
+
+/* Spreading works in "label units": along the columns one unit is one pixel, along the rows (where labels sit side
+   by side and need their width, not just a line height) a pixel counts for less. In these units every label needs
+   the same room (ROW), so crowded labels can be grouped and centred on where they want to be, all the way round
+   the frame (the same grouping as before, but circular). */
+const ROW = 24; // room per label in a column
+const SLOT_W = 104; // room per label in a row (px)
+const K = ROW / SLOT_W; // row pixels -> label units
+const UW = FW * K;
+const UPER = 2 * (UW + FH);
+
+const sToU = (s: number) => {
+  if (s < FW) return s * K;
+  if (s < FW + FH) return UW + (s - FW);
+  if (s < 2 * FW + FH) return UW + FH + (s - FW - FH) * K;
+  return 2 * UW + FH + (s - 2 * FW - FH);
+};
+const uToS = (u: number) => {
+  u = ((u % UPER) + UPER) % UPER;
+  if (u < UW) return u / K;
+  if (u < UW + FH) return FW + (u - UW);
+  if (u < 2 * UW + FH) return FW + FH + (u - UW - FH) / K;
+  return 2 * FW + FH + (u - 2 * UW - FH);
+};
+
+function spread(ideal: number[]) {
+  const n = ideal.length;
+  const order = ideal.map((s, i) => ({ u: sToU(s), i })).sort((a, b) => a.u - b.u);
+  // cut the loop at its widest empty stretch, so no group straddles the cut
+  let cut = 0;
+  let widest = -1;
+  for (let k = 0; k < n; k++) {
+    const gap = k === n - 1 ? order[0].u + UPER - order[k].u : order[k + 1].u - order[k].u;
+    if (gap > widest) [widest, cut] = [gap, (k + 1) % n];
+  }
+  const line = Array.from({ length: n }, (_, k) => {
+    const o = order[(cut + k) % n];
+    return { ...o, u: (cut + k) % n < cut ? o.u + UPER : o.u };
+  });
+  // merge touching labels into evenly spaced groups centred on their ideal positions
+  let groups = line.map((o) => ({ items: [o], mean: o.u }));
+  const start = (g: (typeof groups)[number]) => g.mean - ((g.items.length - 1) * ROW) / 2;
   for (let merged = true; merged;) {
     merged = false;
     for (let k = 0; k < groups.length - 1; k++) {
-      if (top(groups[k]) + groups[k].items.length * ROW > top(groups[k + 1])) {
+      if (start(groups[k]) + groups[k].items.length * ROW > start(groups[k + 1])) {
         const items = [...groups[k].items, ...groups[k + 1].items];
-        groups = [
-          ...groups.slice(0, k),
-          { items, mean: items.reduce((s, o) => s + o.y, 0) / items.length },
-          ...groups.slice(k + 2),
-        ];
+        const mean = items.reduce((t, o) => t + o.u, 0) / items.length;
+        groups = [...groups.slice(0, k), { items, mean }, ...groups.slice(k + 2)];
         merged = true;
         break;
       }
     }
   }
   const res: number[] = [];
-  groups.forEach((g) => g.items.forEach((o, j) => (res[o.i] = top(g) + j * ROW)));
+  groups.forEach((g) => g.items.forEach((o, j) => (res[o.i] = uToS(start(g) + j * ROW))));
   return res;
 }
 
-const base = DESTINATIONS.map((d) => ({ ...d, ...fromDubai(d.lat, d.lon), right: false, ly: 0 }));
-for (const right of [true, false]) {
-  const side = base.filter((b) => b.bearing < 180 === right);
-  // ideal height = where the pin's direction meets the edge of the map
-  const ys = stack(side.map((b) => CY - (R + 8) * Math.cos(rad(b.bearing))));
-  side.forEach((b, j) => Object.assign(b, { right, ly: ys[j] }));
-}
+const base = DESTINATIONS.map((d) => ({ ...d, ...fromDubai(d.lat, d.lon) }));
+const slots = spread(base.map((b) => frameAt(b.bearing)));
 
 /** Gently curved route from (x1,y1) to (x2,y2): control point pushed sideways from the midpoint by bend × length. */
 function curve(x1: number, y1: number, x2: number, y2: number, bend: number) {
@@ -117,22 +180,26 @@ const points = base.map((p, i) => {
   const route = curve(CX, CY, x, y, 0.14);
   // from India, bending the other way so the two route sets stay apart; none to India itself
   const inRoute = i === INDIA ? null : curve(IX, IY, x, y, -0.16);
-  // leader: pin -> edge of the map in the pin's direction -> across to the label in its column
-  const [ex, ey] = polar(R + 3, p.bearing);
-  const lx = p.right ? CX + COL : CX - COL;
-  const tx = p.right ? lx + 6 : lx - 6;
-  const leader = `M${x.toFixed(1)} ${y.toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)} L${lx.toFixed(1)} ${p.ly.toFixed(1)}`;
-  return {
-    ...p,
-    x,
-    y,
-    route,
-    inRoute,
-    leader,
-    lx: tx,
-    ty: p.ly + 4.5,
-    anchor: p.right ? ('start' as const) : ('end' as const),
+  // leader: pin -> edge of the map in the pin's direction -> the label's spot on the frame
+  const [ex, ey] = polar(R + 4, p.bearing);
+  const f = onFrame(slots[i]);
+  // where the leader stops (just short of the text) and where the text sits, by side
+  const end: Record<Side, [number, number]> = {
+    top: [f.x, f.y + 7],
+    bottom: [f.x, f.y - 8],
+    left: [f.x, f.y],
+    right: [f.x, f.y],
   };
+  const text: Record<Side, { x: number; y: number; anchor: 'start' | 'middle' | 'end' }> = {
+    top: { x: f.x, y: f.y, anchor: 'middle' },
+    bottom: { x: f.x, y: f.y + 9, anchor: 'middle' },
+    left: { x: f.x - 6, y: f.y + 4.5, anchor: 'end' },
+    right: { x: f.x + 6, y: f.y + 4.5, anchor: 'start' },
+  };
+  const [lx2, ly2] = end[f.side];
+  const t = text[f.side];
+  const leader = `M${x.toFixed(1)} ${y.toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)} L${lx2.toFixed(1)} ${ly2.toFixed(1)}`;
+  return { ...p, x, y, route, inRoute, leader, lx: t.x, ty: t.y, anchor: t.anchor };
 });
 
 const RINGS = [1000, 4000, 9000, MAX_KM].map((km) => R * Math.sqrt(km / MAX_KM));

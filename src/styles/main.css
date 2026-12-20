@@ -13,6 +13,9 @@
   --white:#ffffff;
   --paper:#f6f5f3;        /* soft off-white panels                        */
   --line:rgba(21,21,21,.11);
+  /* social networks' own colours (footer icons only) */
+  --so-fb:#0866FF; --so-x:#000000; --so-in:#0A66C2;
+  --so-ig:radial-gradient(circle at 30% 107%,#fdf497 0,#fdf497 5%,#fd5949 45%,#d6249f 60%,#285AEB 90%);
   --r-lg:22px; --r-md:16px; --r-sm:12px;
   --shadow:0 18px 50px rgba(21,21,21,.10);
   --ease:cubic-bezier(.2,.7,.2,1);
@@ -740,28 +743,47 @@ html body .hero{padding-bottom:16px;min-height:min(calc(100vh - 16px),780px)}
     -webkit-mask-image:linear-gradient(180deg,transparent,#000 20%,#000 93%,transparent);mask-image:linear-gradient(180deg,transparent,#000 20%,#000 93%,transparent)}
 }
 
-/* ============ testimonials: copy left, endless upward comments right ============ */
-.tsplit{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,70px);align-items:center}
-.tleft .lead{margin-top:16px;max-width:430px}
-.tmarq{position:relative;height:clamp(420px,62vh,560px);overflow:hidden;cursor:grab;touch-action:none;-webkit-mask-image:linear-gradient(180deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(180deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)} /* light 22px edge fade */
-.tmarq.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
-.tmarq.dragging .tm{pointer-events:none}
-.ttrack{display:flex;flex-direction:column;will-change:transform} /* moved by TestimonialsSplit.tsx (auto-drift + drag/swipe) */
-.tgroup{display:flex;flex-direction:column;gap:14px;padding-bottom:14px}
-.tm.hl{background:var(--brand);color:#fff;border-color:var(--brand)}
-.tm.hl .q{color:#fff}.tm.hl .av{background:#fff;color:var(--brand)}.tm.hl .who small{color:rgba(255,255,255,.85)}
-.tm:first-child:not(.hl){background:#fff;color:var(--ink);border-color:var(--line)}
-.tm:first-child:not(.hl) .q{color:var(--brand)}.tm:first-child:not(.hl) .av{background:var(--ink);color:#fff}.tm:first-child:not(.hl) .who small{color:var(--muted)}
-.tm{transition:transform .3s var(--ease),box-shadow .3s}
-.tmarq .tm:hover{transform:scale(1.015);box-shadow:0 14px 34px rgba(21,21,21,.12)}
-@media (max-width:899px){
-  .tsplit{grid-template-columns:1fr;gap:22px}
-  .tmarq{height:auto;overflow:visible;cursor:auto;touch-action:auto;-webkit-mask-image:none;mask-image:none}
-  .tgroup[aria-hidden="true"]{display:none}
-  .tgroup{padding-bottom:0}
-}
-/* reduced motion: no endless scroll — show the testimonials as a still list */
-@media (prefers-reduced-motion:reduce){.tmarq{height:auto;overflow:visible;cursor:auto;touch-action:auto;-webkit-mask-image:none;mask-image:none}.tgroup[aria-hidden="true"]{display:none}.tgroup{padding-bottom:0}}
+/* ============ testimonials: heading in the centre, four cards around it moving clockwise ============
+   TestimonialsSplit.tsx. Static by default (heading, then a grid of cards); with room and motion allowed the JS adds
+   .cycling, sizes the stage, draws the dashed arrows and moves the cards top -> right -> bottom -> left. */
+.tcycle{--cw:clamp(320px,28vw,470px);position:relative}
+.tpanel .tcycle{--cw:clamp(300px,25vw,360px)} /* About: inside a narrower panel */
+.tcycle-center{text-align:center;max-width:640px;margin:0 auto}
+.tcycle-center .eyebrow{gap:14px;font-weight:600;letter-spacing:.2em}
+.tcycle-center .eyebrow::after{content:"";width:28px;height:2px;border-radius:2px;background:currentColor}
+.tcycle-center .big{text-transform:uppercase}
+.tcycle-center .big em{display:block;font-style:normal;font-weight:700;color:var(--brand)}
+.tcycle-center .lead{margin:14px auto 0;max-width:460px}
+.tcycle-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:30px 0 0;padding:0;list-style:none}
+.tcycle-cards>li{display:flex}
+.tcycle-cards .tm{flex:1}
+@media (max-width:620px){.tcycle-cards{grid-template-columns:minmax(0,1fr)}}
+.tcycle-arrows{display:none}
+
+/* cards (dark theme): red quote mark, red initials circle, thin red divider before the name */
+#main .tcycle .tm{background:rgba(18,18,20,.78);border:1px solid rgba(255,255,255,.2);border-radius:var(--r-lg);padding:20px 22px;gap:10px;color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:border-color .5s var(--ease),box-shadow .5s var(--ease)}
+#main .tcycle .tm .q{font-size:46px;line-height:.55;font-weight:700;color:var(--brand)}
+#main .tcycle .tm blockquote{font-size:15px;line-height:1.5;color:#f2f2f3}
+#main .tcycle .tm .who{display:flex;align-items:center;gap:14px}
+#main .tcycle .tm .who .av{width:44px;height:44px;background:var(--brand);color:#fff;font-weight:600}
+#main .tcycle .who>span:last-child{padding-left:14px;border-left:2px solid var(--brand)}
+#main .tcycle .who b{color:#fff}
+#main .tcycle .who small{color:#c9cbd0}
+/* the card in the top slot is the highlighted one */
+#main .tcycle li.is-top .tm{border:2px solid var(--brand);box-shadow:0 0 0 4px rgba(227,30,36,.12),0 18px 44px rgba(0,0,0,.4)}
+
+/* cycling layout */
+#testimonials .tcycle.cycling{width:min(calc(100vw - 48px),1560px);left:50%;translate:-50% 0}
+.tcycle.cycling{transform-origin:50% 0}
+.tcycle.cycling .tcycle-center{position:absolute;left:50%;top:50%;translate:-50% -50%;width:calc(100% - 2 * var(--cw) - 64px);max-width:620px;z-index:1}
+.tcycle.cycling .tcycle-center .big{font-size:clamp(28px,2.6vw,44px)}
+.tcycle.cycling .tcycle-cards{display:block;margin:0}
+.tcycle.cycling .tcycle-cards>li{position:absolute;left:0;top:0;width:var(--cw);z-index:2;will-change:transform}
+.tcycle.cycling .tcycle-arrows{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.tcycle-arrows .arrow{fill:none;stroke:rgba(255,255,255,.75);stroke-width:1.6;stroke-dasharray:7 7}
+.tcycle-arrows marker path{fill:var(--brand)}
+@media (prefers-reduced-motion:no-preference){.tcycle-arrows .arrow{animation:tcDash 1.2s linear infinite}}
+@keyframes tcDash{to{stroke-dashoffset:-14}}
 /* more air above Why Choose Us */
 section#why{margin-top:14px}
 .why-wrap{padding-top:52px}
@@ -980,7 +1002,7 @@ h2.big{font-size:var(--fs-h2);font-weight:400;letter-spacing:-.015em;line-height
 .feat h3{font-size:var(--fs-h3);letter-spacing:-.005em}
 
 /* body copy: fewer sizes (was 13 / 13.5 / 14 / 14.5 / 15) */
-.about .body,#services p.lead,.tleft .lead{font-size:var(--fs-lead);line-height:1.6}
+.about .body,#services p.lead,.tcycle-center .lead{font-size:var(--fs-lead);line-height:1.6}
 .about .body{color:var(--text);max-width:60ch;margin:var(--sp-2) 0 var(--sp-3)}
 .feat p,.svc p{font-size:var(--fs-sm);line-height:1.55}
 
@@ -1127,3 +1149,250 @@ footer .fcontact li>a{overflow-wrap:normal}
 ::view-transition-old(root){animation:vt-out .25s var(--ease) both}
 ::view-transition-new(root){animation:vt-in .45s var(--ease) .05s both}
 @media (prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+
+/* ============ site backdrop + dark content theme ============
+   One fixed dark background with red stripes for every page; it stays still and only the content scrolls
+   over it. Sections have no background of their own. The heroes (home .hero, page .phero), the header and
+   the WhatsApp widget keep their own look. Content scrolls normally: nothing is sticky or floats over anything. */
+:root{
+  /* the light theme's colours, kept for "light islands" (form fields, white buttons, logo tiles) */
+  --l-ink:var(--ink);--l-text:var(--text);--l-muted:var(--muted);--l-line:var(--line);
+  --l-white:var(--white);--l-paper:var(--paper);--l-brand-text:var(--brand-text);--l-brand-tint:var(--brand-tint);
+  /* dark theme tokens */
+  --dk-ink:#f3f3f4;--dk-text:#dfe0e3;--dk-muted:#a6aab0;--dk-line:rgba(255,255,255,.13);
+  --dk-panel:rgba(255,255,255,.05);--dk-panel-2:rgba(255,255,255,.08);--dk-brand-text:#ff7a7e;--dk-tile:#2b2b2f;--dk-tile-2:#242428;
+}
+html{background:var(--l-ink)}
+body{background:transparent;color:var(--dk-text)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:repeating-linear-gradient(115deg,rgba(227,30,36,.10) 0 30px,transparent 30px 74px),radial-gradient(120% 80% at 50% 0,transparent 40%,rgba(0,0,0,.35)),var(--l-ink)}
+.shell{background:transparent;box-shadow:none}
+
+/* content scope: dark-theme values for the shared colour variables */
+#main>:not(.hero):not(.phero){
+  --ink:var(--dk-ink);--text:var(--dk-text);--muted:var(--dk-muted);--line:var(--dk-line);
+  --white:var(--dk-panel);--paper:var(--dk-panel);--bg:transparent;--brand-text:var(--dk-brand-text);--brand-tint:rgba(227,30,36,.18);
+  color:var(--text)}
+/* sections and page bodies: no background, the backdrop shows through (the footer keeps its own solid black) */
+#main>section.stack:not(.hero),html.stackmode #main>section.stack:not(.hero),main.inner>.pbody{background:transparent;box-shadow:none}
+#services::before{display:none}
+
+/* light islands: keep the light theme's colours */
+:is(#main,footer) :is(input,select,textarea,.sel>button,.sel-list,.btn.light,.track input,.stat.b,.logos span,.why .ic,.steps .dot,.dopt-route .ic){
+  --ink:var(--l-ink);--text:var(--l-text);--muted:var(--l-muted);--line:var(--l-line);
+  --white:var(--l-white);--paper:var(--l-paper);--brand-text:var(--l-brand-text);--brand-tint:var(--l-brand-tint)}
+
+/* things that used the dark colour as a fill */
+#main .btn:not(.brand):not(.light):not(.ghost),footer .btn:not(.brand):not(.light):not(.ghost){background:#fff;color:var(--l-ink)}
+#main .btn:not(.brand):not(.light):not(.ghost):hover{background:var(--l-paper)}
+#main :is(.tb-no,table.hist th,.trk-fail.unavailable .ic,.netmap,.av,.psteps,.psteps .node,.tbl th,.cta-band .btn,.vmv){background:var(--l-ink)}
+#main .bf-chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+#main .about .btn.brand{background:#fff;color:var(--l-ink)}
+
+/* white panels and cards become translucent dark panels */
+#main :is(.card,.tb-status,.steps,.tgrid>div,.hist-card,table.hist,.chip,.tm,.fc,.trkp,.dopt,.feat,.handover,.trk-fail){background:var(--dk-panel);border-color:var(--dk-line)}
+
+
+/* ============ home: Request a pickup + Contact Us (PickupContactSection.tsx) ============
+   Title with a red bar + route illustration, then two white cards with an icon header. */
+.pc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:24px}
+#pickup .pc-title{position:relative;padding-left:20px;font-size:clamp(30px,3.4vw,46px);font-weight:600;letter-spacing:-.02em;line-height:1.05;text-transform:none;color:#fff}
+.pc-title::before{content:"";position:absolute;left:0;top:.1em;bottom:.1em;width:5px;border-radius:3px;background:var(--brand)}
+.pc-head p{margin-top:10px;padding-left:20px;font-size:var(--fs-lead);color:var(--muted)}
+.pc-art{flex:none;width:min(420px,38%);height:auto;color:rgba(255,255,255,.55);fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.pc-art .route{stroke-dasharray:6 8;opacity:.55}
+.pc-art .pin{color:var(--brand)}
+.pc-art .speed{opacity:.5}
+@media (prefers-reduced-motion:no-preference){
+  .pc-art .route{animation:pcRoute 1.4s linear infinite}
+  .pc-art .truck path:first-child,.pc-art .truck circle{animation:pcBob 1.8s ease-in-out infinite}
+  .pc-art .speed{animation:pcSpeed 1.2s ease-in-out infinite}
+}
+@keyframes pcRoute{to{stroke-dashoffset:-28}}
+@keyframes pcBob{50%{translate:0 -1.5px}}
+@keyframes pcSpeed{50%{translate:-6px 0;opacity:.2}}
+@media (max-width:760px){.pc-art{display:none}}
+
+#pickup .pc{gap:22px}
+/* the cards (also the Request Pickup card in service/solution sidebars, PickupCard.tsx) are light */
+#main .pcard{--ink:var(--l-ink);--text:var(--l-text);--muted:var(--l-muted);--line:var(--l-line);--white:var(--l-white);--paper:var(--l-paper);--brand-text:var(--l-brand-text);--brand-tint:var(--l-brand-tint);
+  background:#fff;color:var(--text);border:0;border-radius:var(--r-lg);padding:26px 28px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.pcard-head{display:flex;align-items:center;gap:14px;margin-bottom:20px;padding-right:96px}
+.pickup .pcard-head{padding-right:0}
+.pcard-ic{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:12px;background:var(--brand-tint);color:var(--brand)}
+.pcard-ic .i{width:24px;height:24px}
+.pcard h3{font-size:clamp(20px,1.7vw,24px);font-weight:600;line-height:1.15;color:var(--ink)}
+.pcard-head p{margin-top:3px;font-size:13.5px;color:var(--muted)}
+/* fields: bordered light inputs */
+.pcard .fld label{font-size:13px;font-weight:600;color:var(--ink)}
+.pcard .fld input,.pcard .fld textarea,.pcard .sel>button{border:1px solid rgba(21,21,21,.18);background:#fff}
+.pcard .fld input:focus,.pcard .fld textarea:focus,.pcard .sel>button:focus-visible,.pcard .sel.open>button{outline:2px solid var(--brand);outline-offset:0;border-color:var(--brand)}
+/* "Use my location": a small red outlined pill (the ::after keeps a 44px touch target) */
+.pcard .near{position:relative;min-height:28px;margin:-5px 0;padding:0 10px;border:1px solid var(--brand);border-radius:999px;color:var(--brand-text);font-size:12.5px;font-weight:600;text-decoration:none}
+.pcard .near::after{content:"";position:absolute;inset:-8px -4px}
+.pcard .near:hover{background:var(--brand-tint)}
+/* main buttons: full-width red */
+#main .pcard .pf .btn[type="submit"]:not(.light){width:100%;background:var(--brand);color:#fff}
+#main .pcard .pf .btn[type="submit"]:not(.light):hover{background:var(--brand-deep)}
+.pcard .btn:focus-visible{outline-color:var(--ink)}
+.pcard .msg{color:var(--text)}
+.pcard .mf-back{top:26px;right:26px}
+
+/* Contact Us steps: numbered circles joined by a line that fills in red */
+.mf-progress{display:block}
+.mf-steps{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:0;list-style:none}
+.mf-steps::before,.mf-steps::after{content:"";position:absolute;top:14px;left:calc(100% / 6);height:2px;border-radius:2px}
+.mf-steps::before{right:calc(100% / 6);background:var(--line)}
+.mf-steps::after{width:calc((100% - 100% / 3) * var(--done,0));background:var(--brand);transition:width .45s var(--ease)}
+.mf-steps li{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.mf-steps .n{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;border:1.5px solid rgba(21,21,21,.22);background:#fff;color:var(--muted);font-size:13px;font-weight:600;transition:background .3s,border-color .3s,color .3s,box-shadow .3s}
+.mf-steps .n .i{width:15px;height:15px;stroke-width:2.6}
+.mf-steps li.done .n,.mf-steps li.cur .n{background:var(--brand);border-color:var(--brand);color:#fff}
+.mf-steps li.cur .n{box-shadow:0 0 0 5px var(--brand-tint)}
+.mf-progress .mf-steps small{grid-column:auto;margin:0;font-size:12.5px;letter-spacing:0;color:var(--muted)}
+.mf-steps li.cur small{color:var(--brand-text);font-weight:600}
+.mf-progress .mf-now{display:block;grid-column:auto;margin-top:16px;font-size:13px;letter-spacing:0;color:var(--ink)}
+#main aside .pcard{padding:22px 20px}
+aside .pcard-head{margin-bottom:16px}
+@media (max-width:620px){#main .pcard{padding:22px 16px}.pcard-head{padding-right:84px}}
+
+/* ============ home: Our Core Services (ServicesSection.tsx) ============
+   Left: heading, lead, core services as link rows. Right: bento grid of photo cards + delivery-option pills. */
+.svx{display:grid;grid-template-columns:minmax(300px,.85fr) minmax(0,2fr);gap:clamp(24px,3vw,44px);align-items:center}
+#services .svx-title{font-size:clamp(34px,2.9vw,46px);font-weight:700;line-height:1.02;letter-spacing:-.02em;text-transform:none;color:#fff}
+.svx-title em{display:block;font-style:normal;white-space:nowrap;color:var(--brand)}
+.svx-left .lead{margin-top:16px;max-width:400px}
+.svx-list{display:flex;flex-direction:column;gap:10px;margin:24px 0 0;padding:0;list-style:none}
+.svx-row{display:flex;align-items:center;gap:14px;min-height:48px;padding:0 16px;border:1px solid rgba(255,255,255,.22);border-radius:var(--r-sm);background:rgba(255,255,255,.03);color:#fff;font-size:15px;font-weight:500;transition:border-color .25s,background .25s}
+.svx-row .i{width:20px;height:20px;color:var(--brand)}
+.svx-row span{flex:1}
+.svx-row .i:last-child{width:18px;height:18px;transition:transform .25s var(--ease)}
+.svx-row:hover{border-color:var(--brand);background:rgba(227,30,36,.12)}
+.svx-row:hover .i:last-child{transform:translateX(3px)}
+.svx-row:focus-visible,.svx-card:focus-visible,.svx-opt:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+.svx-bento{display:grid;grid-template-columns:1fr 1fr 1fr;grid-auto-rows:clamp(170px,15.5vw,236px);gap:12px}
+.svx-card{position:relative;display:flex;align-items:flex-end;overflow:hidden;border:1px solid rgba(255,255,255,.18);border-radius:var(--r-lg);background:#15181b;color:#fff;isolation:isolate;transition:border-color .3s}
+.svx-card.c0{grid-column:1;grid-row:1 / span 2;border:2px solid var(--brand);box-shadow:0 0 0 4px rgba(227,30,36,.12)}
+.svx-card.c1{grid-column:2 / span 2;grid-row:1}
+.svx-card.c2{grid-column:2;grid-row:2}
+.svx-card.c3{grid-column:3;grid-row:2}
+.svx-card img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
+.svx-card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(8,8,10,0) 35%,rgba(8,8,10,.82) 100%)}
+.svx-card.c1::after{background:linear-gradient(90deg,rgba(8,8,10,.78) 0,rgba(8,8,10,.15) 55%,rgba(8,8,10,0) 100%)}
+.svx-card.c1{align-items:center}
+.svx-card:hover{border-color:var(--brand)}
+.svx-card:hover img{transform:scale(1.06)}
+.svx-tx{display:block;padding:0 64px 20px 20px}
+.svx-card.c1 .svx-tx{padding-bottom:0}
+.svx-tx .bar{display:block;width:26px;height:3px;margin-bottom:10px;border-radius:3px;background:var(--brand)}
+#services .svx-card h3{font-size:clamp(20px,1.9vw,28px);font-weight:700;line-height:1.08;color:#fff;max-width:9ch}
+#services .svx-card.c0 h3{font-size:clamp(28px,2.7vw,42px)}
+.svx-card .go{position:absolute;right:14px;bottom:14px;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:var(--brand);color:#fff;transition:transform .25s var(--ease)}
+.svx-card .go .i{width:17px;height:17px}
+.svx-card:hover .go{transform:translateX(2px)}
+
+.svx-opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0 0;padding:0;list-style:none}
+.svx-opt{display:flex;align-items:center;justify-content:center;gap:9px;height:42px;padding:0 12px;border:1px solid rgba(255,255,255,.22);border-radius:999px;background:rgba(255,255,255,.03);color:#fff;font-size:13.5px;font-weight:500;white-space:nowrap;transition:border-color .25s,background .25s}
+.svx-opt .i{width:17px;height:17px;color:var(--brand)}
+.svx-opt:hover{border-color:var(--brand);background:rgba(227,30,36,.12)}
+
+@media (max-width:1000px){
+  .svx{grid-template-columns:minmax(0,1fr)}
+  .svx-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .svx-list{grid-template-columns:minmax(0,1fr)}
+  .svx-bento{grid-template-columns:1fr 1fr;grid-auto-rows:150px}
+  .svx-card.c0{grid-column:1 / span 2;grid-row:1}
+  .svx-card.c1{grid-column:1 / span 2;grid-row:2}
+  .svx-card.c2{grid-column:1;grid-row:3}
+  .svx-card.c3{grid-column:2;grid-row:3}
+  .svx-tx{padding:0 54px 16px 16px}
+  #services .svx-card.c2 h3,#services .svx-card.c3 h3{font-size:17px}
+  .svx-opts{grid-template-columns:1fr 1fr}
+}
+
+/* ============ scroll reveal: each block slides in from its own side ============
+   "Reveal on scroll" (fade + slide in, like AOS's fade-left / fade-right / fade-up / zoom-in). hooks/useReveal adds .in
+   the first time a .reveal block scrolls into view; until then it waits off to one side. Plays once (blocks with
+   .back also slide out again when scrolling up), never with reduced motion. Siblings are staggered by --i (set by useReveal). */
+@media (prefers-reduced-motion:no-preference){
+  .js main .reveal{transition:opacity .9s var(--ease),transform 1.05s cubic-bezier(.16,.84,.3,1);transition-delay:calc(var(--i,0)*110ms)}
+  /* .back blocks on the way out: quicker, accelerating */
+  .js main .back.reveal:not(.in){transition:opacity .5s ease-in,transform .5s cubic-bezier(.6,0,.84,.16);transition-delay:calc(var(--i,0)*50ms)}
+  /* from the left */
+  .js main :is(.about-img,.svx-left,.svx-card.c0,.why-head,.pc-head,.pickup,.blk-h,.jr-media,.ceo-img,.hq,.dopt:nth-child(odd)).reveal:not(.in){opacity:0;transform:translateX(-90px)}
+  /* from the right */
+  .js main :is(.about>div:last-child,.svx-card.c1,.svx-card.c3,.contact,.para,.dopt:nth-child(even)).reveal:not(.in){opacity:0;transform:translateX(90px)}
+  /* from below */
+  .js main :is(.svx-card.c2,.svx-opts,.why li,.fc,.stat,.tbl,.bcard,.bf-bar,.trk-search,.apply,.vmv-item).reveal:not(.in){opacity:0;transform:translateY(70px)}
+  /* zoom in (centred blocks) */
+  .js main :is(.tcycle-center,.cyl).reveal:not(.in){opacity:0;transform:scale(.88)}
+}
+/* phones: shorter slides so nothing pokes past the screen edge */
+@media (max-width:899px) and (prefers-reduced-motion:no-preference){
+  .js main .reveal:not(.in){transform:translateY(40px)!important}
+  .js main :is(.about-img,.svx-left,.svx-card.c0,.why-head,.pc-head,.pickup,.blk-h,.jr-media,.ceo-img,.hq,.dopt:nth-child(odd)).reveal:not(.in){transform:translateX(-40px)!important}
+  .js main :is(.about>div:last-child,.svx-card.c1,.svx-card.c3,.contact,.para,.dopt:nth-child(even)).reveal:not(.in){transform:translateX(40px)!important}
+}
+
+/* ============ footer (Footer.tsx): dark rounded panel with soft red light streaks ============ */
+.shell>footer{margin:clamp(10px,1.4vw,18px);padding:clamp(30px,3.4vw,46px) clamp(18px,3vw,40px) 18px;border:1px solid rgba(255,255,255,.12);border-radius:var(--r-lg)!important;
+  background:linear-gradient(118deg,transparent 0 14%,rgba(227,30,36,.16) 24%,transparent 36%,rgba(227,30,36,.1) 52%,transparent 62%,rgba(227,30,36,.14) 80%,transparent 92%),linear-gradient(180deg,#1a1a1d,#111113)}
+.shell>footer::before{display:none}
+footer .fgrid{grid-template-columns:1.45fr 1fr 1.15fr 1fr 1.3fr;gap:0}
+footer .fgrid>div{padding:0 clamp(14px,1.8vw,26px)}
+footer .fgrid>div:first-child{padding-left:0}
+footer .fgrid>.fcol{border-left:1px solid rgba(255,255,255,.14)}
+/* brand column */
+footer .flogo{display:inline-flex;flex-direction:column;align-items:flex-start;gap:6px}
+footer .flogo img{width:210px;height:auto}
+footer .ftag{display:flex;align-items:center;gap:10px;margin-top:16px;white-space:nowrap;font-size:13px;font-weight:600;font-style:italic;color:#fff}
+footer .ftag::before{content:"";width:24px;height:3px;border-radius:3px;background:var(--brand);flex:none}
+footer .fdesc{margin-top:12px;max-width:270px;font-size:13.5px;line-height:1.55;color:#c9cbd0}
+footer .flogo+.socials,footer .fdesc+.socials{margin-top:20px}
+/* each network's own logo: white glyph on its brand colour */
+footer .socials a,footer .socials a:hover{width:42px;height:42px;border:0;border-radius:10px;color:#fff;background:var(--so)}
+footer .socials a:hover{transform:translateY(-3px);filter:brightness(1.12)}
+footer .socials .i{width:22px;height:22px}
+.so-fb{--so:var(--so-fb)}.so-ig{--so:var(--so-ig)}.so-in{--so:var(--so-in)}
+.so-xx{--so:var(--so-x);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)} /* black on a dark footer needs an edge */
+/* link columns */
+footer h4{font-size:15px;font-weight:700;letter-spacing:.04em;color:var(--brand);margin-bottom:16px}
+footer h4::before{display:none}
+footer .fcol li{margin-bottom:10px}
+footer .fcol li a{display:inline-flex;align-items:flex-start;gap:8px;color:#e9eaec;font-size:14px;line-height:1.35}
+footer .fcol li a .i{width:14px;height:14px;margin-top:2px;flex:none;color:var(--brand);transform:rotate(-90deg);transition:translate .2s var(--ease)}
+footer .fcol li a:hover{color:#fff}
+footer .fcol li a:hover .i{translate:3px 0}
+/* contact column: plain red icons */
+footer .fcontact li{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;color:#e9eaec;font-size:14px;line-height:1.5}
+footer .fcontact li>.i{width:19px;height:19px;margin-top:1px;flex:none;color:var(--brand)}
+footer .fcontact li>a,footer .fcontact li>span{padding-top:0;color:#e9eaec}
+footer .fcontact li>a:hover{color:#fff}
+/* copyright */
+footer .copy{margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255,255,.16);text-align:center;color:#c9cbd0}
+@media (max-width:1180px){
+  footer .fgrid{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:28px}
+  footer .fgrid>div:first-child{grid-column:1/-1;padding:0}
+  footer .fgrid>.fcol:nth-child(2){border-left:0;padding-left:0}
+  footer .fgrid>.fcol:nth-child(5){grid-column:1/-1;border-left:0;padding-left:0}
+}
+@media (max-width:620px){
+  footer .fgrid{grid-template-columns:minmax(0,1fr)}
+  footer .fgrid>div,footer .fgrid>.fcol{padding:0;border-left:0}
+  footer .fgrid>.fcol{padding-top:22px;border-top:1px solid rgba(255,255,255,.12)}
+}
+
+/* ============ letter headings (home): letters rise and un-tilt one by one, and play backwards when scrolling up (ui/Letters, hooks/useReveal) ============ */
+.lr{position:relative}
+.lr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;-webkit-user-select:none;user-select:none}
+.lr-w{white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){
+  .js #main:not(.inner) .lr-c{display:inline-block;margin-right:var(--kern,0);opacity:0;transform:translateY(24px) rotate(8deg);transform-origin:0 100%;
+    /* backwards: last letter first, quicker, with the mirrored easing */
+    transition:opacity .4s cubic-bezier(.7,0,.84,0),transform .4s cubic-bezier(.7,0,.84,0);transition-delay:calc(var(--r,0)*var(--step,25ms)*.5)}
+  .js #main:not(.inner) .lr-flat .lr-c{display:inline;margin:0} /* only while useReveal measures the natural word widths */
+  .js #main:not(.inner) .lr-in .lr-c{opacity:1;transform:none;transition:opacity .6s cubic-bezier(.16,1,.3,1),transform .6s cubic-bezier(.16,1,.3,1);transition-delay:calc(.2s + var(--c,0)*var(--step,25ms))}
+}

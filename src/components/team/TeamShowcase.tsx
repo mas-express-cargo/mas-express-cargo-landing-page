@@ -1,204 +1,215 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
-import { Icon, type IconName } from '../ui/Icon';
-import { initials, teamGroups, type Member } from '../../data/company';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { Icon } from '../ui/Icon';
+import { FlapText } from './FlapText';
+import { initials, teamGroups } from '../../data/company';
 
-export interface Person extends Member {
-  group: string;
-  icon: IconName;
+const AUTOPLAY_MS = 6000; // keep in sync with .crew-time in inner.css
+const WIDE = '(min-width:900px)';
+const pad = (n: number) => String(n).padStart(2, '0');
+const mod = (i: number, n: number) => ((i % n) + n) % n;
+
+/** On small screens a long name goes on two lines of tiles (split at the space nearest the middle), so it stays readable. */
+function nameLines(name: string, wide: boolean) {
+  if (wide || name.length <= 11 || !name.includes(' ')) return [name];
+  const spaces = Array.from(name.matchAll(/ /g), (m) => m.index);
+  const cut = spaces.reduce((a, b) => (Math.abs(b - name.length / 2) < Math.abs(a - name.length / 2) ? b : a));
+  return [name.slice(0, cut), name.slice(cut + 1)];
 }
 
-/** Every member of every group, in page order. */
-export const people: Person[] = teamGroups.flatMap((g) =>
-  g.members.map((m) => ({ ...m, group: g.title, icon: g.icon })),
-);
-
-const AUTOPLAY_MS = 6000;
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** Monogram or photo in a circle; `tone` cycles the brand colours so neighbours differ. */
-function Avatar({ p, i, className }: { p: Person; i: number; className: string }) {
+/** Stand-in for a member without a photo yet: a back-lit head-and-shoulders outline with the initials behind it. */
+function NoPhoto({ name }: { name: string }) {
   return (
-    <span className={`${className} tone${i % 3}`} aria-hidden="true">
-      {p.photo ? <img src={p.photo} alt="" loading="lazy" /> : initials(p.name)}
+    <span className="crew-ph" aria-hidden="true">
+      <b>{initials(name)}</b>
+      <svg viewBox="0 0 300 360" preserveAspectRatio="xMidYMax meet">
+        <path d="M150 48c38 0 62 28 62 68 0 28-11 54-28 69v24c0 12 8 18 22 23 46 15 78 34 86 128H8c8-94 40-113 86-128 14-5 22-11 22-23v-24c-17-15-28-41-28-69 0-40 24-68 62-68Z" />
+      </svg>
     </span>
   );
 }
 
 /**
- * Our Team showcase (.tshow): the active member's name as huge faint type, a large portrait with orbit rings,
- * a detail card with prev/next, and a rail of avatars that slides to centre the active one.
- * Team chips above it jump to the first member of each group and mark the active member's group.
- * Auto-advances every 6s (paused on hover/focus, hidden tab and reduced motion); arrow keys and swipe work.
+ * Our Team portraits (.crew). Tabs choose a team; its members stand side by side as tall portraits.
+ * - ≥900px: one portrait is open (wide, full colour, name on split-flap tiles, role, text), the others are narrow and
+ *   dimmed. Hover, click or keyboard opens another. Advances by itself every 6s, through every team, until the
+ *   visitor chooses; pauses on hover/focus, off screen and in a hidden tab; never with reduced motion.
+ * - <900px: a swipeable row of large portrait cards, no auto-advance.
+ * Photos come from `photo` in data/company.ts; members without one get <NoPhoto>.
  */
 export function TeamShowcase() {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [auto, setAuto] = useState(true);
-  const railRef = useRef<HTMLDivElement>(null);
-  const groupsRef = useRef<HTMLDivElement>(null);
-  const [railX, setRailX] = useState(0);
-  const p = people[active];
-  const n = people.length;
+  const [team, setTeam] = useState(0);
+  const [open, setOpen] = useState(0);
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+  const [auto, setAuto] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [held, setHeld] = useState(false); // hover or focus
+  const [visible, setVisible] = useState(false);
+  const [started, setStarted] = useState(false); // has been on screen at least once
+  const [hidden, setHidden] = useState(false); // browser tab in the background
+  const rootRef = useRef<HTMLElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLUListElement>(null);
+  const intent = useRef(0);
 
-  const go = useCallback((i: number) => setActive(((i % n) + n) % n), [n]);
+  const teams = teamGroups.length;
+  const { members } = teamGroups[team];
+  const playing = auto && wide && !held && visible && !hidden;
 
-  // autoplay; reduced motion turns it off
   useEffect(() => {
-    if (reducedMotion()) setAuto(false);
-  }, []);
-  useEffect(() => {
-    if (!auto || paused) return;
-    const t = window.setTimeout(() => go(active + 1), AUTOPLAY_MS);
-    return () => window.clearTimeout(t);
-  }, [auto, paused, active, go]);
-  useEffect(() => {
-    const onVis = () => setPaused(document.hidden);
+    const el = rootRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        setVisible(e.isIntersecting);
+        if (e.isIntersecting) setStarted(true);
+      },
+      { threshold: 0.25 },
+    );
+    io.observe(el);
+    const mq = window.matchMedia(WIDE);
+    const onMq = () => setWide(mq.matches);
+    const onVis = () => setHidden(document.hidden);
+    mq.addEventListener('change', onMq);
     document.addEventListener('visibilitychange', onVis);
-    return () => document.removeEventListener('visibilitychange', onVis);
+    return () => {
+      io.disconnect();
+      mq.removeEventListener('change', onMq);
+      document.removeEventListener('visibilitychange', onVis);
+      window.clearTimeout(intent.current);
+    };
   }, []);
 
-  // phones: the team chips are one sideways-scrolling row — keep the active one in view (without moving the page)
   useEffect(() => {
-    const row = groupsRef.current;
-    const chip = row?.querySelector<HTMLElement>('.chip.on');
-    if (!row || !chip || row.scrollWidth <= row.clientWidth) return;
-    row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
-  }, [p.group]);
+    if (!playing) return;
+    const t = window.setTimeout(() => {
+      if (open + 1 < members.length) setOpen(open + 1);
+      else {
+        setTeam((team + 1) % teams);
+        setOpen(0);
+      }
+    }, AUTOPLAY_MS);
+    return () => window.clearTimeout(t);
+  }, [playing, open, team, teams, members.length]);
 
-  // centre the active avatar in the rail; keep keyboard focus on it when the rail has focus
+  // a new team starts at its first portrait; on small screens also keep the active tab in view
   useEffect(() => {
-    const rail = railRef.current;
-    const btn = rail?.children[active] as HTMLElement | undefined;
-    if (btn && rail?.contains(document.activeElement)) btn.focus({ preventScroll: true });
-    const update = () => {
-      const wrap = rail?.parentElement;
-      if (!wrap || !btn) return;
-      setRailX(wrap.clientWidth / 2 - (btn.offsetLeft + btn.offsetWidth / 2));
-    };
-    update();
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, [active]);
+    rowRef.current?.scrollTo({ left: 0, behavior: 'instant' });
+    const row = tabsRef.current;
+    const tab = row?.children[team] as HTMLElement | undefined;
+    if (!row || !tab || row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({ left: tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+  }, [team]);
 
-  // swipe on the stage
-  const swipe = useRef<{ x: number; y: number } | null>(null);
-  const user = (i: number) => {
-    go(i);
+  const pickTeam = (i: number) => {
+    window.clearTimeout(intent.current);
+    setTeam(mod(i, teams));
+    setOpen(0);
     setAuto(false);
+  };
+  const pick = (i: number) => {
+    window.clearTimeout(intent.current);
+    setOpen(i);
+    setAuto(false);
+  };
+
+  const onTabKey = (e: KeyboardEvent) => {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    pickTeam(team + step);
+    (tabsRef.current?.children[mod(team + step, teams)] as HTMLElement | undefined)?.focus({ preventScroll: true });
+  };
+
+  // small screens: the card nearest the left edge is the open one
+  const onScroll = () => {
+    const row = rowRef.current;
+    if (!row || wide) return;
+    const left = row.getBoundingClientRect().left + parseFloat(getComputedStyle(row).paddingLeft);
+    const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 4;
+    const dist = Array.from(row.children).map((c) => Math.abs(c.getBoundingClientRect().left - left));
+    setOpen(atEnd ? dist.length - 1 : dist.indexOf(Math.min(...dist)));
   };
 
   return (
     <section
-      className="tshow"
-      aria-roledescription="carousel"
-      aria-label="Team members"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setPaused(false);
+      ref={rootRef}
+      className={`crew${playing ? ' playing' : ''}`}
+      aria-label="Our team"
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => {
+        setHeld(false);
+        window.clearTimeout(intent.current);
       }}
-      onKeyDown={(e) => {
-        if (e.key === 'ArrowRight') user(active + 1);
-        else if (e.key === 'ArrowLeft') user(active - 1);
-        else return;
-        e.preventDefault();
+      onFocus={() => setHeld(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false);
       }}
     >
-      <div ref={groupsRef} className="tshow-groups" role="group" aria-label="Jump to a team">
-        {teamGroups.map((g) => (
+      <div ref={tabsRef} className="crew-tabs" role="tablist" aria-label="Choose a team" onKeyDown={onTabKey}>
+        {teamGroups.map((g, i) => (
           <button
             key={g.title}
             type="button"
-            className={`chip${g.title === p.group ? ' on' : ''}`}
-            aria-pressed={g.title === p.group}
-            onClick={() => user(people.findIndex((m) => m.group === g.title))}
+            role="tab"
+            id={`team-tab-${i}`}
+            aria-controls="team-panel"
+            aria-selected={i === team}
+            tabIndex={i === team ? 0 : -1}
+            className={`crew-tab${i === team ? ' on' : ''}`}
+            onClick={() => pickTeam(i)}
           >
             <Icon name={g.icon} />
-            {g.title}
+            <span>{g.title}</span>
           </button>
         ))}
       </div>
 
-      <div className="tshow-name" aria-hidden="true">
-        <span key={active}>{p.name}</span>
-      </div>
-
-      <div
-        className="tshow-stage"
-        onPointerDown={(e) => {
-          if (e.pointerType !== 'mouse') swipe.current = { x: e.clientX, y: e.clientY };
-        }}
-        onPointerUp={(e) => {
-          const s = swipe.current;
-          swipe.current = null;
-          if (!s) return;
-          const dx = e.clientX - s.x;
-          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(e.clientY - s.y)) user(active + (dx < 0 ? 1 : -1));
-        }}
-      >
-        <div className="tshow-portrait" key={active}>
-          <span className="orbit o1" />
-          <span className="orbit o2" />
-          <Avatar p={p} i={active} className="tshow-big" />
-          <span className="tshow-badge">
-            <Icon name={p.icon} />
-          </span>
-        </div>
-
-        <article className="tshow-card" aria-live={auto && !paused ? 'off' : 'polite'}>
-          <div className="tshow-card-in" key={active}>
-            <div className="tshow-who">
-              <Avatar p={p} i={active} className="tshow-sm" />
-              <div>
-                <h3>{p.name}</h3>
-                <small className="role">{p.role}</small>
-              </div>
-            </div>
-            <span className="tshow-group">{p.group}</span>
-            <p>{p.text}</p>
-          </div>
-          <div className="tshow-foot">
-            <span className="tshow-count">
-              <b>{String(active + 1).padStart(2, '0')}</b> / {String(n).padStart(2, '0')}
-            </span>
-            <div className="tshow-nav">
-              <button type="button" aria-label="Previous team member" onClick={() => user(active - 1)}>
-                <Icon name="arrow" style={{ transform: 'rotate(-135deg)' }} />
-              </button>
-              <button type="button" aria-label="Next team member" onClick={() => user(active + 1)}>
-                <Icon name="arrow" style={{ transform: 'rotate(45deg)' }} />
-              </button>
-            </div>
-          </div>
-          {auto && !paused && <span className="tshow-timer" key={`timer-${active}`} />}
-        </article>
-      </div>
-
-      <div className="tshow-rail-wrap">
-        <div
-          ref={railRef}
-          className="tshow-rail"
-          style={{ '--rx': `${railX}px` } as CSSProperties}
-          role="tablist"
-          aria-label="Choose a team member"
-        >
-          {people.map((m, i) => (
-            <button
-              key={m.name}
-              type="button"
-              role="tab"
-              aria-selected={i === active}
-              aria-label={`${m.name}, ${m.role}`}
-              tabIndex={i === active ? 0 : -1}
-              className={i === active ? 'on' : undefined}
-              style={{ '--d': Math.min(Math.abs(i - active), 4) } as CSSProperties}
-              onClick={() => user(i)}
-            >
-              <Avatar p={m} i={i} className="tshow-av" />
-            </button>
-          ))}
-        </div>
+      <div role="tabpanel" id="team-panel" aria-labelledby={`team-tab-${team}`}>
+        <ul key={team} ref={rowRef} className={`crew-row n${members.length}`} onScroll={onScroll}>
+          {members.map((m, i) => {
+            const on = i === open;
+            const lines = nameLines(m.name, wide);
+            const cols = Math.max(...lines.map((l) => l.length));
+            return (
+              <li
+                key={m.name}
+                className={`crew-card${on ? ' on' : ''}${started ? ' show' : ''}`}
+                style={{ '--i': i, '--cols': cols } as CSSProperties}
+                onPointerEnter={(e) => {
+                  if (e.pointerType !== 'mouse' || !wide || on) return;
+                  window.clearTimeout(intent.current);
+                  intent.current = window.setTimeout(() => pick(i), 90); // ignore portraits merely passed over
+                }}
+              >
+                {m.photo ? <img src={m.photo} alt="" loading="lazy" draggable={false} /> : <NoPhoto name={m.name} />}
+                <span className="crew-side" aria-hidden="true">
+                  {m.name}
+                </span>
+                <div className="crew-info">
+                  <small className="role">{m.role}</small>
+                  <h3>
+                    <span className="lr-sr">{m.name}</span>
+                    {lines.map((l, k) => (
+                      <FlapText
+                        key={`${k}-${l}`}
+                        text={started && on ? l : ''}
+                        cols={l.length}
+                        delay={(wide ? 260 : 0) + k * 120}
+                      />
+                    ))}
+                  </h3>
+                  <p>{m.text}</p>
+                </div>
+                <span className="crew-no" aria-hidden="true">
+                  <b>{pad(i + 1)}</b> / {pad(members.length)}
+                </span>
+                {wide && (
+                  <button type="button" aria-label={`Show ${m.name}`} aria-pressed={on} onClick={() => pick(i)} />
+                )}
+                {on && playing && <span className="crew-time" />}
+              </li>
+            );
+          })}
+        </ul>
       </div>
     </section>
   );

@@ -10,6 +10,8 @@
 
 1. **Scroll engine** (`hooks/useHomeScroll.ts`) — "stack mode" on ≥900px without reduced motion: `.stack` sections are sticky cards; `--p` (0–1) drives a subtle scale/dim of the card being covered. Inertial smooth wheel/keyboard scrolling on mouse devices. Registers a scroller in `lib/scroll.ts` so HashLinks and `/#hash` URLs land exactly on a section. Reports the section on screen to the header. Everything (listeners, `html.stackmode`, inline styles, `scroll-behavior`) is removed on unmount.
 2. **Reveal** (`useReveal('home')`) — `.reveal` → `.in` at 15% visibility, then the classes are removed after the transition; service cards also get `.drawn` (line-art drawing, `html.anim`).
+   **Reversing blocks** — `.reveal` blocks with the extra `back` class (About video, service cards) slide out again when you scroll up past a line 20% above the bottom of the screen (10% under 900px), and slide in again on the way down.
+   **Letter headings** — section `h2`s with the `lr` class wrap their text in `<Letters text="…" />` (`components/ui/Letters.tsx`). When the heading scrolls up past a line 14% above the bottom of the screen it gets `.lr-in` and its letters rise and un-tilt one by one; scrolling back up past that line removes it and the letters play backwards, last one first. Home only (the shared testimonials heading stays plain on About); static under reduced motion.
 3. **Hero slides** (`HeroSection`) — crossfade every 6.5 s between air / sea / road; indicator buttons (no text) jump to a slide and restart the progress bar; paused while the tab is hidden.
 4. **Tracking** — empty submit focuses `#trk`; otherwise the hero form navigates to `/track/<no>` (`TrackPage`), which calls `trackShipment()`, shows `TrackingSection` (`#tracking.show`) and scrolls to it.
 5. **Why Choose Us** — hovering a list item or pin highlights both (`.hot` / `.on`); the photo gets `.in` when 25% visible.
@@ -38,9 +40,13 @@ Skip link · `aria-expanded` on menu/dropdowns/WhatsApp · visible `:focus-visib
 - Only one `PickupForm` per page (its field ids are fixed).
 - Code that touches the DOM directly (reveal classes, `pathLength` on the line art) relies on React not re-rendering those elements with different `className` props — keep their `className` static.
 
-## Our Team showcase
+## Our Team portraits
 
-`components/team/TeamShowcase.tsx` on `/our-team` (styles: `.tshow*` in `inner.css`). Shows one member at a time: the name as huge faint background type, a large portrait (photo if `photo` is set in `data/company.ts`, otherwise initials) with slowly turning orbit rings, a detail card (name, role, group, text, counter, prev/next) and a rail of avatars that slides to centre the active one (others greyed and shrunk by distance). Auto-advances every 6s with a progress line; pauses on hover/focus and in a hidden tab; stops after any manual choice; off under reduced motion. Arrow keys, swipe (touch) and the rail work. Team chips above the portrait (one per group in `teamGroups`) jump to the first member of that group and highlight the active member’s group; on phones they are one sideways-scrolling row that keeps the active chip in view. The showcase is the only team listing on the page (the old member-card grid was removed on 2026-10-21 at the client’s request).
+`components/team/TeamShowcase.tsx` + `FlapText.tsx` on `/our-team` (styles: `.crew*`, `.flap`, `.ft` in `inner.css`). The teams in `teamGroups` are tabs; the chosen team's members stand side by side as tall portraits. **≥900px:** one portrait is open (wide, full colour, role, name on split-flap tiles, text), the others are narrow, grey with a red tint, and carry the name vertically. Hover, click, or Tab + Enter opens another; arrow keys move between teams. It advances every 6s through every person and team with a progress line, pauses on hover/focus, off screen and in a hidden tab, and stops after any choice. **<900px:** a swipeable row of large cards, no auto-advance; long names split over two lines of tiles. Red shutters lift off the portraits when a team appears. Under reduced motion there is no auto-advance, flipping or shutter. The tiles are decorative (`aria-hidden`); screen readers get every member's name, role and text.
+
+**Adding a photo:** save it as `public/img/team/<name>.webp` and add `photo: '/img/team/<name>.webp'` to that member in `data/company.ts`. Portrait format, at least 900 × 1100 px, ≤ 250 KB, head and shoulders, face in the middle with a little space above the hair (closed panels show only the centre strip; the lower third sits under the text). Members without a photo get a back-lit outline with their initials.
+
+This is the only team listing on the page (the old member-card grid was removed on 2026-10-21 at the client’s request).
 
 ## About page
 

@@ -62,7 +62,14 @@ const fmtTime = (v: string) => {
 };
 
 /** Request Pickup form (home page and service-page sidebar). Only one per page — ids are fixed. */
-export function PickupForm({ defaultMode = '' }: { defaultMode?: ShipmentMode | '' }) {
+export function PickupForm({
+  defaultMode = '',
+  submitLabel = 'Submit',
+}: {
+  defaultMode?: ShipmentMode | '';
+  /** text on the submit button (the home section says 'Submit pickup details') */
+  submitLabel?: string;
+}) {
   const [br, setBr] = useState('');
   const [cc, setCc] = useState(COUNTRY_CODES[0]);
   const [n, setN] = useState('');
@@ -213,7 +220,7 @@ export function PickupForm({ defaultMode = '' }: { defaultMode?: ShipmentMode | 
         />
       </div>
       <button className="btn" type="submit">
-        Submit <Icon name="arrow" />
+        {submitLabel} <Icon name="arrow" />
       </button>
       <p className="msg" id="pmsg" role="status">
         {msg}

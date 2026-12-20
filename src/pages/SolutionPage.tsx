@@ -3,7 +3,7 @@ import { Icon } from '../components/ui/Icon';
 import { HashLink } from '../components/ui/HashLink';
 import { PageHero } from '../components/ui/PageHero';
 import { SectionHead } from '../components/ui/Heading';
-import { PickupForm } from '../components/ui/PickupForm';
+import { PickupCard } from '../components/ui/PickupCard';
 import { solutionPath, solutions, type Solution } from '../data/solutions';
 import { serviceBySlug } from '../data/services';
 import { enquireHref, pageTitle } from '../lib/site';
@@ -85,10 +85,7 @@ export default function SolutionPage({ solution: s }: { solution: Solution }) {
               Track Shipment <Icon name="arrow" />
             </Link>
           </div>
-          <div className="pickup" id="pickup">
-            <h2>Request Pickup</h2>
-            <PickupForm defaultMode={s.mode} />
-          </div>
+          <PickupCard id="pickup" defaultMode={s.mode} />
         </aside>
       </div>
     </>

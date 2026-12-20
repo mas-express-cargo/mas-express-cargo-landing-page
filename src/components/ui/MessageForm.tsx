@@ -128,10 +128,15 @@ export function MessageForm() {
         </button>
       )}
       <div className="mf-progress" aria-label={`Step ${step + 1} of 3: ${STEPS[step]}`}>
-        {STEPS.map((s, i) => (
-          <span key={s} className={i <= step ? 'on' : undefined} />
-        ))}
-        <small>
+        <ol className="mf-steps" style={{ '--done': step / (STEPS.length - 1) } as CSSProperties} aria-hidden="true">
+          {STEPS.map((s, i) => (
+            <li key={s} className={i < step ? 'done' : i === step ? 'cur' : undefined}>
+              <span className="n">{i < step ? <Icon name="check" /> : i + 1}</span>
+              <small>{s}</small>
+            </li>
+          ))}
+        </ol>
+        <small className="mf-now">
           Step {step + 1} of 3 · {STEPS[step]}
         </small>
       </div>

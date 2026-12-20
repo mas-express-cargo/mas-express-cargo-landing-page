@@ -14,6 +14,12 @@ import { setActiveSection } from '../lib/activeSection';
  *
  * Everything is undone on unmount, so other routes get normal native scrolling.
  */
+/**
+ * Sticky stacking cards are off: the sections are transparent on the fixed site backdrop (main.css "site backdrop"),
+ * so a card could not cover the one beneath it. Set to true to bring them back (sections then need a background).
+ */
+const STACK_CARDS = false;
+
 export function useHomeScroll() {
   useEffect(() => {
     const html = document.documentElement;
@@ -45,14 +51,17 @@ export function useHomeScroll() {
       tops = [];
       let y = main!.getBoundingClientRect().top + window.scrollY;
       children().forEach((c) => {
+        // sections are cards with a gap between them (margins, main.css "site backdrop")
+        const cs = getComputedStyle(c);
+        y += parseFloat(cs.marginTop) || 0;
         const h = c.offsetHeight;
         tops.push({ el: c, top: y, h });
-        y += h;
+        y += h + (parseFloat(cs.marginBottom) || 0);
       });
     }
     function layout() {
       const vh = window.innerHeight;
-      stackOn = mqStack.matches && !reduce && CSS.supports('position', 'sticky');
+      stackOn = STACK_CARDS && mqStack.matches && !reduce && CSS.supports('position', 'sticky');
       html.classList.toggle('stackmode', stackOn);
       stack = children().filter((c) => c.classList.contains('stack'));
       stack.forEach((el) => {

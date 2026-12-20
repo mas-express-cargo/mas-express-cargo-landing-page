@@ -1,99 +1,77 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { Icon, type IconName } from '../ui/Icon';
+import { Icon } from '../ui/Icon';
+import { Letters } from '../ui/Letters';
 import { services } from '../../data/services';
-import { AirArt, RoadArt, SeaArt, WarehouseArt } from './ServiceArt';
 
-/* Home-page teaser cards — this wording is the home page's own (truncated with "..."), not the service pages'. */
-const CARDS: { slug: string; title: string; icon: IconName; img: string; alt: string; art: ReactNode; text: string }[] =
-  [
-    {
-      slug: 'air-freight',
-      title: 'Air Freight',
-      icon: 'plane',
-      img: '/img/services/card-air.jpg',
-      alt: 'Cargo aircraft landing at sunset',
-      art: <AirArt />,
-      text: 'Express air cargo solutions for urgent shipments. IATA certified with priority handling and real-time flight tracking...',
-    },
-    {
-      slug: 'sea-freight',
-      title: 'Sea Freight',
-      icon: 'ship',
-      img: '/img/services/card-sea.jpg',
-      alt: 'Container ship sailing at sunset',
-      art: <SeaArt />,
-      text: 'FCL & LCL container shipping from Jebel Ali port. Full container management with customs clearance included...',
-    },
-    {
-      slug: 'gcc-road-transport',
-      title: 'GCC Road Transport',
-      icon: 'truck',
-      img: '/img/services/card-road.jpg',
-      alt: 'Container truck driving at sunset',
-      art: <RoadArt />,
-      text: 'MAS Express Cargo specializes in cross-border road freight across the Gulf Cooperation Council (GCC) countries...',
-    },
-    {
-      slug: 'warehousing',
-      title: 'Warehousing',
-      icon: 'warehouse',
-      img: '/img/services/card-warehouse.jpg',
-      alt: 'Warehouse aisle with racked pallets',
-      art: <WarehouseArt />,
-      text: 'MAS Express Cargo provides comprehensive warehousing and storage solutions from our strategically located facilities in Sharjah...',
-    },
-  ];
+/** Photo cards in the bento grid (Air Freight is the tall, highlighted one). */
+const CARDS: { slug: string; title: string; img: string }[] = [
+  { slug: 'air-freight', title: 'Air Freight', img: '/img/services/card-air.jpg' },
+  { slug: 'sea-freight', title: 'Sea Freight', img: '/img/services/card-sea.jpg' },
+  { slug: 'gcc-road-transport', title: 'GCC Road Transport', img: '/img/services/card-road.jpg' },
+  { slug: 'warehousing', title: 'Warehousing', img: '/img/services/card-warehouse.jpg' },
+];
 
+const core = services.filter((s) => s.group !== 'delivery');
+const delivery = services.filter((s) => s.group === 'delivery');
+
+/**
+ * Home: Our Core Services. Left: heading, lead and the core services as link rows.
+ * Right: a bento grid of photo cards, then the delivery options as pills.
+ */
 export function ServicesSection() {
   return (
     <section id="services" className="stack">
-      <div className="wrap">
-        <div className="sec-head reveal">
-          <div>
-            <span className="eyebrow">Our Core Services</span>
-            <h2 className="big">
-              Comprehensive Logistics <em>Solutions for Business!</em>
-            </h2>
-          </div>
+      <div className="wrap svx">
+        <div className="svx-left reveal">
+          <span className="eyebrow">Our Core Services</span>
+          <h2 className="svx-title lr">
+            <Letters text="Logistics " />
+            <em>
+              <Letters text="without limits" />
+            </em>
+          </h2>
           <p className="lead">
             From express air freight to cost-effective sea shipping and GCC road transport. We provide end-to-end
             logistics tailored to your needs.
           </p>
-        </div>
-
-        <div className="cards4">
-          {CARDS.map((c) => (
-            <article key={c.slug} className="svc reveal">
-              <div className="pic ph">
-                <img src={c.img} alt={c.alt} loading="lazy" />
-                {c.art}
-                <span className="go" aria-hidden="true">
-                  <Icon name="arrow" />
-                </span>
-              </div>
-              <span className="badge">
-                <Icon name={c.icon} />
-              </span>
-              <div className="tx">
-                <h3>{c.title}</h3>
-                <p>{c.text}</p>
-                <Link className="more" to={`/${c.slug}`}>
-                  Explore More <Icon name="arrow" />
+          <ul className="svx-list">
+            {core.map((s) => (
+              <li key={s.slug}>
+                <Link className="svx-row" to={`/${s.slug}`}>
+                  <Icon name={s.icon} />
+                  <span>{s.name}</span>
+                  <Icon name="arrow-r" />
                 </Link>
-              </div>
-            </article>
-          ))}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="chips reveal">
-          <span>All services:</span>
-          {services.map((s) => (
-            <Link key={s.slug} className="chip" to={`/${s.slug}`}>
-              <Icon name={s.icon} />
-              {s.name}
-            </Link>
-          ))}
+        <div className="svx-right">
+          <div className="svx-bento">
+            {CARDS.map((c, i) => (
+              <Link key={c.slug} className={`svx-card c${i} reveal back`} to={`/${c.slug}`}>
+                <img src={c.img} alt="" loading="lazy" />
+                <span className="svx-tx">
+                  <span className="bar" aria-hidden="true" />
+                  <h3>{c.title}</h3>
+                </span>
+                <span className="go" aria-hidden="true">
+                  <Icon name="arrow-r" />
+                </span>
+              </Link>
+            ))}
+          </div>
+          <ul className="svx-opts reveal" aria-label="Delivery options">
+            {delivery.map((s) => (
+              <li key={s.slug}>
+                <Link className="svx-opt" to={`/${s.slug}`}>
+                  <Icon name={s.icon} />
+                  {s.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>

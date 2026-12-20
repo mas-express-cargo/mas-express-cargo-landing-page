@@ -1,4 +1,5 @@
 import { Icon, type IconName } from '../ui/Icon';
+import { Letters } from '../ui/Letters';
 
 const ITEMS: { icon: IconName; text: string }[] = [
   { icon: 'bolt', text: 'Fast and reliable services' },
@@ -13,17 +14,18 @@ const num = (i: number) => String(i + 1).padStart(2, '0');
 export function WhySection() {
   return (
     <section id="why" className="stack">
-      <div className="why-wrap reveal">
+      <div className="why-wrap">
         <div className="wrap why-grid">
-          <div className="why-head">
+          <div className="why-head reveal">
             <span className="eyebrow">Why Choose Us</span>
-            <h2 className="big">
-              Deliver Smarter with <span className="hlogo" role="img" aria-label="MAS Express." />
+            <h2 className="big lr">
+              <Letters text="Deliver Smarter with " />
+              <span className="hlogo lr-c" role="img" aria-label="MAS Express." />
             </h2>
           </div>
           <ul className="why">
             {ITEMS.map((it, i) => (
-              <li key={it.text}>
+              <li key={it.text} className="reveal">
                 <span className="ic">
                   <Icon name={it.icon} />
                 </span>

@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { Icon } from '../ui/Icon';
 import { CountUp } from '../ui/CountUp';
 import { GrowthChart } from '../ui/GrowthChart';
+import { Letters } from '../ui/Letters';
 
 /** About teaser with the crane video (plays only while visible) and two stats. */
 export function AboutSection() {
@@ -27,7 +28,7 @@ export function AboutSection() {
   return (
     <section id="about" className="stack">
       <div className="wrap about">
-        <div className="about-img reveal">
+        <div className="about-img reveal back">
           <video
             ref={video}
             className="scene-photo"
@@ -63,8 +64,11 @@ export function AboutSection() {
         </div>
         <div className="reveal">
           <span className="eyebrow">About Us</span>
-          <h2 className="big">
-            Your Premier Partner for <em>GCC &amp; Global Logistics!</em>
+          <h2 className="big lr">
+            <Letters text="Your Premier Partner for " />
+            <em>
+              <Letters text="GCC & Global Logistics!" />
+            </em>
           </h2>
           <p className="body">
             MAS Express Cargo specializes in secure, reliable, and timely transportation across the GCC and worldwide.

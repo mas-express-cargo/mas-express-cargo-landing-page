@@ -16,7 +16,7 @@ src/components/layout/     RootLayout (shell), Header, Footer, WhatsAppWidget, I
 src/components/ui/         Icon, HashLink, PageHero, Heading/SectionHead, PickupForm, CountUp, TestimonialCard, TestimonialsSplit
 src/components/home/       the home page sections
 src/components/service/    ServiceBlocks (renders data/services.ts blocks)
-src/components/team/       TeamShowcase (animated member carousel on /our-team)
+src/components/team/       TeamShowcase (expanding team portraits on /our-team), FlapText
 src/components/tracking/   TrackingSection (result panel on /track)
 src/pages/                 one component per route (ServicePage is the template for all nine service pages — five core services + four delivery options —, SolutionPage for the four solutions)
 src/data/                  services.ts (service pages), solutions.ts (solution pages), company.ts (testimonials, team, branches, clients)

@@ -18,7 +18,7 @@ src/components/
   home/               HeroSection · AboutSection · ServicesSection (+ ServiceArt) · WhySection ·
                       TestimonialsSection · PickupContactSection
   service/            ServiceBlocks (FeatureCard + one renderer per block kind)
-  team/               TeamShowcase (Our Team carousel)
+  team/               TeamShowcase (Our Team portraits), FlapText
   tracking/           TrackingSection (result panel on /track)
 src/pages/            HomePage · TrackPage · ServicePage · SolutionPage · AboutPage · TeamPage · BranchesPage · CareersPage · NotFoundPage
 src/data/             services.ts · solutions.ts · company.ts — all page copy that is not on the home page

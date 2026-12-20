@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Icon } from '../components/ui/Icon';
 import { HashLink } from '../components/ui/HashLink';
 import { PageHero } from '../components/ui/PageHero';
-import { PickupForm } from '../components/ui/PickupForm';
+import { PickupCard } from '../components/ui/PickupCard';
 import { ServiceBlock } from '../components/service/ServiceBlocks';
 import { DeliveryOptions } from '../components/service/DeliveryOptions';
 import { services, type Service } from '../data/services';
@@ -69,10 +69,7 @@ export default function ServicePage({ service: s }: { service: Service }) {
               Track Shipment <Icon name="arrow" />
             </Link>
           </div>
-          <div className="pickup" id="pickup">
-            <h2>Request Pickup</h2>
-            <PickupForm defaultMode={s.mode} />
-          </div>
+          <PickupCard id="pickup" defaultMode={s.mode} />
         </aside>
       </div>
     </>
