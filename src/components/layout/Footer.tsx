@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '../ui/Icon';
+import { openCookieSettings } from './ConsentBanner';
 import { services } from '../../data/services';
 import { CONTACT, SOCIALS } from '../../lib/site';
 import { solutionPath, solutions } from '../../data/solutions';
@@ -60,7 +61,6 @@ export function Footer() {
               <FLink to="/about">About Us</FLink>
               <FLink to="/our-team">Our Team</FLink>
               <FLink to="/our-branches">Our Branches</FLink>
-              <FLink to="/careers">Careers</FLink>
             </ul>
           </div>
           <div className="fcol">
@@ -105,7 +105,12 @@ export function Footer() {
             </ul>
           </div>
         </div>
-        <p className="copy">© MAS Express Cargo 2026 . All rights reserved</p>
+        <p className="copy">
+          © MAS Express Cargo 2026 . All rights reserved
+          <button type="button" onClick={openCookieSettings}>
+            Cookie settings
+          </button>
+        </p>
       </div>
     </footer>
   );

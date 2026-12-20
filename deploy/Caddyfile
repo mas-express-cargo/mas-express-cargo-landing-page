@@ -38,7 +38,7 @@ masexpresscargo.in {
 
 	# Old .html addresses -> clean URLs
 	redir /index.html / permanent
-	@oldhtml path_regexp old ^/(air-freight|sea-freight|gcc-road-transport|warehousing|customs-clearance|about|our-team|our-branches|careers)\.html$
+	@oldhtml path_regexp old ^/(air-freight|sea-freight|gcc-road-transport|warehousing|customs-clearance|about|our-team|our-branches)\.html$
 	redir @oldhtml /{re.old.1} permanent
 
 	# /about/ -> /about

@@ -10,7 +10,6 @@ export const COMPANY_LINKS = [
   { to: '/about', label: 'About' },
   { to: '/our-team', label: 'Our Team' },
   { to: '/our-branches', label: 'Our Branches' },
-  { to: '/careers', label: 'Careers' },
 ] as const;
 
 type DropdownId = 'services' | 'company' | 'solutions';

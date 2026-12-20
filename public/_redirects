@@ -9,7 +9,6 @@
 /about.html               /about                301
 /our-team.html            /our-team             301
 /our-branches.html        /our-branches         301
-/careers.html             /careers              301
 
 # Every page has its own HTML file; unknown paths get 404.html. Only /track/<no> is worked out in the browser
 /track/*                  /track-shell          200

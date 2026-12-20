@@ -91,7 +91,14 @@ export default function TrackPage() {
       <div className="pbody solo">
         <div className="main-col">
           <section className="blk">
-            <form className="trk-search reveal" aria-label="Track Your Shipment" noValidate onSubmit={submit}>
+            {/* fixed action: analytics reports a form's address, which would otherwise be this page's, shipment number included */}
+            <form
+              className="trk-search reveal"
+              action="/track"
+              aria-label="Track Your Shipment"
+              noValidate
+              onSubmit={submit}
+            >
               <label htmlFor="trk-page">Tracking No.</label>
               <div className="track">
                 <input

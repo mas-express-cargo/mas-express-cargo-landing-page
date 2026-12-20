@@ -20,7 +20,7 @@ src/components/
   service/            ServiceBlocks (FeatureCard + one renderer per block kind)
   team/               TeamShowcase (Our Team portraits), FlapText
   tracking/           TrackingSection (result panel on /track)
-src/pages/            HomePage · TrackPage · ServicePage · SolutionPage · AboutPage · TeamPage · BranchesPage · CareersPage · NotFoundPage
+src/pages/            HomePage · TrackPage · ServicePage · SolutionPage · AboutPage · TeamPage · BranchesPage · NotFoundPage
 src/data/             services.ts · solutions.ts · company.ts — all page copy that is not on the home page
 src/hooks/            useHomeScroll · useReveal · useDocumentMeta
 src/lib/              api.ts · site.ts · scroll.ts · activeSection.ts
@@ -40,7 +40,7 @@ vercel.json           clean URLs, /track/<no> rewrite, legacy redirects for Verc
 | `/<slug>` for each entry in `data/services.ts`           | `ServicePage service={…}`             |
 | `/solution/<slug>` for each entry in `data/solutions.ts` | `SolutionPage solution={…}`           |
 | `/track`, `/track/<tracking no>`                         | `TrackPage` (search + result panel)   |
-| `/about` `/our-team` `/our-branches` `/careers`          | company pages                         |
+| `/about` `/our-team` `/our-branches`                     | company pages                         |
 | `/index.html`, `/<page>.html`                            | `<Navigate replace>` to the clean URL |
 | `*`                                                      | `NotFoundPage`                        |
 

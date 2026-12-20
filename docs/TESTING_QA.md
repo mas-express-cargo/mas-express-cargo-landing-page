@@ -34,4 +34,4 @@ Latest Chrome, Safari (iOS + macOS), Firefox, Edge. Safari: verify `backdrop-fil
 
 ## Automated tests (Phase 6)
 
-Playwright smoke tests: each route loads without console errors, no overflow at 390px, links resolve, pickup and careers form validation, back/forward and hash navigation. The React migration (2026-10-21) was verified with throw-away scripts covering exactly this (56 behaviour checks, text and pixel comparison against the previous build); turn them into a committed `npm test` suite in Phase 6.
+Playwright smoke tests: each route loads without console errors, no overflow at 390px, links resolve, pickup form validation, back/forward and hash navigation. The React migration (2026-10-21) was verified with throw-away scripts covering exactly this (56 behaviour checks, text and pixel comparison against the previous build); turn them into a committed `npm test` suite in Phase 6.

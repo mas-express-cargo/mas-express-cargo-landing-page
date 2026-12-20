@@ -6,7 +6,6 @@ import SolutionPage from './pages/SolutionPage';
 import AboutPage from './pages/AboutPage';
 import TeamPage from './pages/TeamPage';
 import BranchesPage from './pages/BranchesPage';
-import CareersPage from './pages/CareersPage';
 import TrackPage from './pages/TrackPage';
 import NotFoundPage from './pages/NotFoundPage';
 import { services } from './data/services';
@@ -18,7 +17,7 @@ import { solutions } from './data/solutions';
    /                      Home
    /air-freight …         one route per entry in data/services.ts
    /solution/<slug>       one route per entry in data/solutions.ts (same paths as the live site)
-   /about /our-team /our-branches /careers
+   /about /our-team /our-branches
    /track                 shipment tracking page (search form)
    /track/<tracking no>   tracking page with that shipment looked up (the QR code on MAS invoices)
    *                      404
@@ -30,7 +29,6 @@ const companyRoutes: RouteObject[] = [
   { path: 'about', element: <AboutPage /> },
   { path: 'our-team', element: <TeamPage /> },
   { path: 'our-branches', element: <BranchesPage /> },
-  { path: 'careers', element: <CareersPage /> },
 ];
 
 const serviceRoutes: RouteObject[] = services.map((s) => ({

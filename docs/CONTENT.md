@@ -24,7 +24,6 @@ Source of truth for wording: the original site https://www.masexpresscargo.in. *
 | Our Team           | `/our-team`           | `src/data/company.ts`                                                     | CEO message (K.Abdul Hameed), 18 team members in 5 groups, shown in the animated team showcase                                 |
 | Our Branches       | `/our-branches`       | `src/data/company.ts`                                                     | Head office + 9 UAE branches + Delhi and Mumbai offices, phones and hours                                                      |
 | Solutions (4)      | `/solution/<slug>`    | `src/data/solutions.ts`                                                   | E-commerce Fulfillment, Cold Chain Logistics, Heavy Lift & Project Cargo, Retail Distribution: title + 1–2 paragraphs each     |
-| Careers            | `/careers`            | `src/pages/CareersPage.tsx`                                               | "Ready to Apply?" form: name, email, phone, CV upload, experience                                                              |
 
 Site-wide contact details (header, footer, contact card, WhatsApp, sidebars) live in `src/lib/site.ts`.
 
@@ -52,7 +51,7 @@ The 20 countries/regions MAS ships to, as given by the client (2026-10-21): UK, 
 
 ## Content status
 
-The four company pages (About, Our Team, Our Branches, Careers) were added on 2026-10-21 with the exact live wording; the team-group emojis were replaced by sprite icons.
+The four company pages (About, Our Team, Our Branches, Careers) were added on 2026-10-21 with the exact live wording; the team-group emojis were replaced by sprite icons. The Careers page was removed on 2026-12-20 at the client's request: MAS does not take applications online.
 On 2026-10-21 the five service pages were updated to the **exact wording** of the live pages (hero tagline, every section, list, process step, FAQ, table and stat). Meta descriptions use each page's hero tagline. Eyebrow labels (small red text above headings) are design labels, not source copy. The sea freight "Sea Freight Solutions" and customs "Customs Expertise" headings are ours too, because the live site has no heading there. Header photos are the live pages' own photos, compressed to WebP in `public/img/pages/`.
 
 ## Request Pickup form fields

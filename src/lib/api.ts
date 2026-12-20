@@ -278,37 +278,3 @@ export async function submitMessage(f: ContactMessage): Promise<void> {
   if (!r.ok || String(data.success) !== 'true')
     throw new Error(data.message || 'Message not sent (HTTP ' + r.status + ')');
 }
-
-export interface JobApplication {
-  name: string;
-  email: string;
-  phone: string;
-  exp: string;
-  /** Selected CV file name, or '' */
-  cv: string;
-}
-
-/**
- * Submit a job application (careers page). Returns the message shown under the form.
- * No backend yet: opens an email draft. A mailto link cannot carry attachments,
- * so the applicant is asked to attach the CV themselves.
- * Swap for a multipart POST to `${API_BASE}/api/apply` (see docs/TRACKING_API.md).
- */
-export function submitApplication(f: JobApplication): string {
-  const body =
-    'Job application%0D%0A%0D%0AFull Name: ' +
-    encodeURIComponent(f.name) +
-    '%0D%0AEmail Address: ' +
-    encodeURIComponent(f.email) +
-    '%0D%0APhone Number: ' +
-    encodeURIComponent(f.phone) +
-    '%0D%0AExperience: ' +
-    encodeURIComponent(f.exp) +
-    (f.cv ? '%0D%0ACV: ' + encodeURIComponent(f.cv) + ' (attached)' : '');
-  window.location.href =
-    'mailto:masexpresscargodubai@gmail.com?subject=' +
-    encodeURIComponent('Job Application - ' + f.name) +
-    '&body=' +
-    body;
-  return 'Opening your email app with your application. Please attach your CV to the email before sending.';
-}

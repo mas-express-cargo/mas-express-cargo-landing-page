@@ -1,6 +1,6 @@
 # Implementation plan — from today to production
 
-**Status (2026-10-21):** React + TypeScript + React Router single-page app (Vite 7). Home, 5 service pages and 4 company pages (About, Our Team, Our Branches, Careers) built with the live site's exact wording, plus a 404 page; clean URLs with redirects from the old `.html` paths. Tracking, pickup and careers forms work with placeholder logic (email drafts) until the backend exists.
+**Status (2026-10-21):** React + TypeScript + React Router single-page app (Vite 7). Home, 5 service pages and 3 company pages (About, Our Team, Our Branches) built with the live site's exact wording, plus a 404 page; clean URLs with redirects from the old `.html` paths. Tracking and pickup forms work with placeholder logic (email drafts) until the backend exists.
 **Target:** live site at masexpresscargo.in with working tracking, pickup requests, all pages, SEO, monitoring.
 Effort is for one developer working with Claude Code. Phases 1–2 and 5 can overlap with the backend work in 3–4.
 
@@ -34,7 +34,7 @@ Build with `PageHero` + `.pbody` (service layout) or `.pbody.solo` (full width),
 | 2.1 | About (`/about`)                   | **Done 2026-10-21.** Company story, vision/mission/values, testimonials, client logos                                    |
 | 2.2 | Our Team (`/our-team`)             | **Done.** CEO message + 18 members in 5 groups                                                                           |
 | 2.3 | Our Branches (`/our-branches`)     | **Done** (no map links yet). Branch cards with phones and hours                                                          |
-| 2.4 | Careers (`/careers`)               | **Done** (email draft until `/api/apply` exists)                                                                         |
+| 2.4 | Careers (`/careers`)               | **Removed** (2026-12-20, client request)                                                                                 |
 | 2.5 | Solutions index + 4 solution pages | **4 pages done 2026-10-21** at `/solution/<slug>` (same URLs as live). Index page dropped (removed from nav, 2026-10-21) |
 | 2.6 | Services index (`/services`)       | Dropped: removed from nav at client request (2026-10-21)                                                                 |
 | 2.7 | Privacy Policy / Terms             | Required once forms store data                                                                                           |

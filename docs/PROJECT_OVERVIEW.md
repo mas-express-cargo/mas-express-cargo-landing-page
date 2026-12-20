@@ -5,8 +5,8 @@
 
 ## Scope
 
-**Delivered (front end):** React + TypeScript + React Router single-page app (Vite) with clean URLs — home page, five service pages (Air Freight, Sea Freight, GCC Road Transport, Warehousing, Customs Clearance), four solution pages, About, Our Team, Our Branches, Careers and a 404 page; tracking, pickup and careers UI; WhatsApp widget; responsive layouts.
-**Not yet built:** live tracking backend, pickup/CRM and careers submission, pre-rendering for SEO, analytics, deployment.
+**Delivered (front end):** React + TypeScript + React Router single-page app (Vite) with clean URLs — home page, five service pages (Air Freight, Sea Freight, GCC Road Transport, Warehousing, Customs Clearance), four solution pages, About, Our Team, Our Branches and a 404 page; tracking and pickup UI; WhatsApp widget; responsive layouts.
+**Not yet built:** live tracking backend, pickup/CRM submission, pre-rendering for SEO, analytics, deployment.
 
 ## UX problems found in the original site and the response
 

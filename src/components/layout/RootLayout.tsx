@@ -4,6 +4,7 @@ import { Header } from './Header';
 import { Footer } from './Footer';
 import { WhatsAppWidget } from './WhatsAppWidget';
 import { ScrollManager } from './ScrollManager';
+import { ConsentBanner } from './ConsentBanner';
 import { IntroSplash } from './IntroSplash';
 
 /**
@@ -33,6 +34,7 @@ export default function RootLayout() {
       </div>
       <WhatsAppWidget />
       <ScrollManager />
+      <ConsentBanner />
       <IntroSplash />
     </>
   );

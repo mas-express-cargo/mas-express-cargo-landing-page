@@ -15,8 +15,7 @@
     { "source": "/customs-clearance.html", "destination": "/customs-clearance", "permanent": true },
     { "source": "/about.html", "destination": "/about", "permanent": true },
     { "source": "/our-team.html", "destination": "/our-team", "permanent": true },
-    { "source": "/our-branches.html", "destination": "/our-branches", "permanent": true },
-    { "source": "/careers.html", "destination": "/careers", "permanent": true }
+    { "source": "/our-branches.html", "destination": "/our-branches", "permanent": true }
   ],
   "rewrites": [{ "source": "/track/:no", "destination": "/track-shell" }],
   "headers": [

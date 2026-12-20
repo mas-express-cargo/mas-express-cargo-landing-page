@@ -1,6 +1,6 @@
 # Tracking & pickup API contract
 
-The front end is ready; the backend is not. This is the contract `src/lib/api.ts` expects (the `TrackingResult`, `PickupRequest` and `JobApplication` types there mirror it).
+The front end is ready; the backend is not. This is the contract `src/lib/api.ts` expects (the `TrackingResult`, `PickupRequest` types there mirror it).
 
 ## 1. Track a shipment (live: the MAS billing app)
 
@@ -85,8 +85,3 @@ CORS allow-list the site origin only · HTTPS only · validate/sanitise all fiel
 | Serverless (Cloudflare Workers / Vercel / Netlify functions) + managed DB (Supabase, Firebase) | Fastest; low ops                                         |
 | Node (Express/Fastify) + PostgreSQL on a small VPS                                             | Full control, integrates with an internal system         |
 | Connect to existing logistics/ERP system via its API                                           | If MAS already has a shipment system — **confirm first** |
-
-## 3. Job application (careers page)
-
-`POST {API_BASE}/api/apply` as `multipart/form-data`: `name`, `email`, `phone`, `experience`, `cv` (PDF/DOC, max ~5 MB).
-Responses: `201 {id}`; `400 {errors:[...]}`. Until this exists, `submitApplication()` in `src/lib/api.ts` opens an email draft to masexpresscargodubai@gmail.com and asks the applicant to attach the CV by hand (a mailto link cannot carry attachments). Confirm the recipient address with MAS. Scan uploads and never expose them publicly.

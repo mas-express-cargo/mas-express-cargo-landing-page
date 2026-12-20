@@ -5,6 +5,9 @@
 /** The site's main address (canonical links, sitemap, share previews). Changing domain = change it here. No slash at the end. */
 export const SITE_URL = 'https://masexpresscargo.in';
 
+/** Google Analytics measurement ID (public, not a secret). '' turns analytics and its consent banner off. */
+export const GA_ID: string = 'G-9N7FS3SDHJ';
+
 export const SITE_NAME = 'MAS Express Cargo L.L.C';
 
 export const CONTACT = {

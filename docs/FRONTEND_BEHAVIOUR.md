@@ -22,11 +22,11 @@
 
 ## Service and company pages
 
-`useReveal('inner')`: `.reveal` → `.in` at 12% visibility (styles scoped to `main.inner`). Stats count up. The sidebar pickup form (`PickupForm defaultMode`) preselects the service's mode. Careers form validates name + email, then `submitApplication()`.
+`useReveal('inner')`: `.reveal` → `.in` at 12% visibility (styles scoped to `main.inner`). Stats count up. The sidebar pickup form (`PickupForm defaultMode`) preselects the service's mode.
 
 ## `src/lib/api.ts`
 
-`trackShipment(no)` → `Promise<TrackingResult>` · `submitPickup(f)` → message string · `submitMessage(f)` → `Promise<void>` (throws if not sent) · `submitApplication(f)` → message string. See TRACKING_API.md.
+`trackShipment(no)` → `Promise<TrackingResult>` · `submitPickup(f)` → message string · `submitMessage(f)` → `Promise<void>` (throws if not sent). See TRACKING_API.md.
 
 ## Accessibility notes
 
@@ -36,7 +36,7 @@ Skip link · `aria-expanded` on menu/dropdowns/WhatsApp · visible `:focus-visib
 
 - `.steps` (tracking progress on home) and `.psteps` (service process) are different components; don't reuse the name.
 - `.tgrid` is the tracking panel grid; `.tgroup` is one copy of the testimonials list inside the marquee. The testimonials block (`components/ui/TestimonialsSplit.tsx`: copy left, endless upward marquee right, still list below 900px and under reduced motion) is shared by the home `#testimonials` section and the About page (`.tpanel`). `.phone` is the country-code + number grid in the pickup form only.
-- IDs used by CSS, tests or links: `#main`, `#mainnav`, `#burger`, `#home`, `#hero-track`, `#trk`, `#tracking`, `#steps`, `#hist`, `#about`, `#services`, `#why`, `#testimonials`, `#pickup`, `#contact`, `#pickupForm`, `#wa-widget`, `#waBtn`, `#aboutVideo`, `#applyForm`. Keep them.
+- IDs used by CSS, tests or links: `#main`, `#mainnav`, `#burger`, `#home`, `#hero-track`, `#trk`, `#tracking`, `#steps`, `#hist`, `#about`, `#services`, `#why`, `#testimonials`, `#pickup`, `#contact`, `#pickupForm`, `#wa-widget`, `#waBtn`, `#aboutVideo`. Keep them.
 - Only one `PickupForm` per page (its field ids are fixed).
 - Code that touches the DOM directly (reveal classes, `pathLength` on the line art) relies on React not re-rendering those elements with different `className` props — keep their `className` static.
 

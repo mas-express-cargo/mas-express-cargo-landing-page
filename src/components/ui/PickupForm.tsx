@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { submitPickup } from '../../lib/api';
+import { trackEvent } from '../../lib/analytics';
 import { Icon } from './Icon';
 import { Select } from './Select';
 import { DatePicker } from './DatePicker';
@@ -150,6 +151,7 @@ export function PickupForm({
       return;
     }
     setMsg(submitPickup(f));
+    trackEvent('pickup_request');
   }
 
   return (

@@ -113,7 +113,7 @@ a.fc{display:block}
 .fc .ticks li{position:relative;padding-left:18px;font-size:13.5px;color:var(--text)}
 .fc .ticks li::before{content:"";position:absolute;left:2px;top:.55em;width:7px;height:7px;border-radius:2px;background:var(--brand)}
 
-/* ============ company pages (about, team, branches, careers): full width, no sidebar ============ */
+/* ============ company pages (about, team, branches): full width, no sidebar ============ */
 .pbody.solo{grid-template-columns:minmax(0,1fr)}
 /* About testimonials grid. margin-bottom matches the old build, where this grid shared the home tracking panel's .tgrid class */
 /* About: the home testimonials block (TestimonialsSplit) on a paper panel, like the home section */
@@ -182,11 +182,6 @@ a.fc{display:block}
 @media (max-width:980px){.hq{grid-template-columns:minmax(0,1fr)}.hq-actions{grid-template-columns:minmax(0,1fr)}.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.bgrid{grid-template-columns:minmax(0,1fr)}.bf-chip{padding-left:13px}}
 @media (prefers-reduced-motion:reduce){.bcard,.hq-act{transition:none}.bcard:hover,.hq-act:hover{translate:none;transform:none}}
-/* careers form (red panel, reuses the pickup form fields) */
-.apply{max-width:760px;width:100%;margin:0 auto}
-.fld textarea{border-radius:var(--r-sm);border:1px solid transparent;background:#fff;color:var(--ink);padding:10px 12px;font:inherit;font-size:14px;width:100%;resize:vertical;min-height:120px}
-.fld input[type=file]{height:auto;padding:9px 12px}
-.fld textarea:focus{outline:3px solid var(--ink)}
 @media (max-width:980px){.logos{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:760px){.ceo{grid-template-columns:minmax(0,1fr)}.ceo-img{max-width:320px}}
 @media (max-width:640px){.logos{grid-template-columns:repeat(2,minmax(0,1fr))}}

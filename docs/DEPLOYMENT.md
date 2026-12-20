@@ -66,6 +66,15 @@ Decided: the site uses clean URLs (`/air-freight`, `/about`, …), matching the 
 
 Every page ships its own title, description, canonical address, share preview, text and JSON-LD (see ARCHITECTURE.md, Pre-rendering). The domain is `SITE_URL` in `src/lib/site.ts` (`https://masexpresscargo.in`): **changing domain means changing it there** and redirecting the old one. Redirect `www` to the main address at the host. After deploying, submit `/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
 
+## Analytics
+
+Google Analytics 4, ID in `GA_ID` (`src/lib/site.ts`); code in `src/lib/analytics.ts`, banner in `src/components/layout/ConsentBanner.tsx`. It loads only after the visitor accepts, and only on `SITE_URL`. Footer → Cookie settings changes the choice.
+
+- Events: `page_view`, `contact_click` (`method`: phone, email, whatsapp), `pickup_request`. The last one means WhatsApp was opened, not that the message was sent.
+- Shipment numbers are never sent: `/track/<no>` is reported as `/track/shipment`.
+- Google counts the first page of a visit, our code every later one; Google's automatic views on navigation are blocked there (`blockAutoPageViews`), because they count twice and carry the shipment number. As a second safeguard, also turn them off in GA → Admin → Data streams → the web stream → Enhanced measurement → Page views → Advanced → "Page changes based on browser history events", and turn off "Form interactions".
+- A future Content-Security-Policy must allow `https://www.googletagmanager.com` and `https://*.google-analytics.com`.
+
 ## CI (GitHub Actions, optional)
 
 On pull request: `npm ci`, `npm run build` (fails on type errors), `npm run format:check`, upload `dist` as artifact; Lighthouse CI against the preview URL.
