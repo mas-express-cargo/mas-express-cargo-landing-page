@@ -206,7 +206,7 @@ export const branches: Branch[] = [
     rows: [
       { label: 'Office', text: '050 644 4786', href: 'tel:+971506444786' },
       { label: 'Toll Free', text: '+971 800 4786', href: 'tel:+9718004786' },
-      { label: 'Email', text: 'info@masexpresscargo.in', href: 'mailto:info@masexpresscargo.in' },
+      { label: 'Email', text: 'sales@masexpresscargo.in', href: 'mailto:sales@masexpresscargo.in' },
       hours('Sun–Thu 8 AM–8 PM | Fri 9 AM–6 PM | Sat 9 AM–5 PM'),
     ],
   },

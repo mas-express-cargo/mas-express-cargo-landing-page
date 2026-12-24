@@ -43,7 +43,7 @@ The 20 countries/regions MAS ships to, as given by the client (2026-10-21): UK, 
 ## Contact data that differs on the ORIGINAL branches page (kept as-is — ask the client)
 
 - Phones updated by the client on 2026-10-22: head office "Office" is now 050 644 4786 (was 04 285 9004); the contact strip / footer number is now 050 944 4786 (was (06) 566 0886).
-- Head office email is "info@masexpresscargo.in" there, but the site elsewhere uses sales@masexpresscaro.in and sales@masexpress.in.
+- Head office email is "sales@masexpresscargo.in" there, but the site elsewhere uses sales@masexpresscaro.in and sales@masexpress.in.
 
 ## Known typo in the ORIGINAL sea-freight page (kept as-is — ask the client)
 
