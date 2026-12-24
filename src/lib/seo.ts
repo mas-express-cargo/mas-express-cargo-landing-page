@@ -39,7 +39,7 @@ const business = {
   logo: `${SITE_URL}/img/brand/logo-full.png`,
   image: SHARE_IMAGE.url,
   telephone: ['+971509444786', '+9718004786'],
-  email: 'masexpresscargodubai@gmail.com',
+  email: 'sales@masexpresscaro.in',
   address: {
     '@type': 'PostalAddress',
     streetAddress: 'Warehouse No 08, Industrial Area 17, near Diana Trade',
