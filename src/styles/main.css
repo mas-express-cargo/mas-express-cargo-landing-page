@@ -1407,3 +1407,10 @@ footer .copy{margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255,
 .copy button{background:none;border:0;padding:12px 8px;margin-left:6px;color:inherit;text-decoration:underline;text-underline-offset:3px}
 .copy button:hover{color:var(--white)}
 @media (max-width:620px){.consent{left:12px;bottom:12px;width:calc(100vw - 88px);padding:14px}}
+
+/* Seasonal snow (components/home/SnowfallLayer): one canvas over the home page; flakes settle on buttons and the bottom edge.
+   z-index: above the home sections, below the header (100), consent banner (140) and WhatsApp widget (150). */
+.snow-canvas{position:fixed;inset:0;width:100vw;height:100vh;z-index:90;pointer-events:none}
+/* A button's own pile sits on its top edge (1px overlap, so no seam) and moves with it. */
+html.snowy main .btn{position:relative}
+.snow-cap{position:absolute;left:0;bottom:calc(100% - 1px);width:100%;pointer-events:none}

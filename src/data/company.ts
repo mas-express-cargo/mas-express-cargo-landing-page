@@ -214,8 +214,8 @@ export const branches: Branch[] = [
     name: 'Deira',
     region: 'Dubai, UAE',
     address: 'Deira, Dubai (Near Deira City Center)',
-    rows: [contact('058 212 6786', '0582126786'), UAE_HOURS],
-    whatsapp: '971581921786',
+    rows: [contact('052 205 7786', '0522057786'), UAE_HOURS],
+    whatsapp: '971522057786',
   },
   {
     name: 'Jebel Ali',
@@ -284,14 +284,14 @@ export const branches: Branch[] = [
   {
     name: 'Bur Dubai',
     region: 'Dubai, UAE',
-    rows: [contact('058 207 5786', '0582075786'), UAE_HOURS],
-    whatsapp: '971582075786',
+    rows: [contact('058 202 3786', '0582023786'), UAE_HOURS],
+    whatsapp: '971582023786',
   },
   {
     name: 'Murar',
     region: 'Dubai, UAE',
-    rows: [contact('050 786 3335', '0507863335'), UAE_HOURS],
-    whatsapp: '971507863335',
+    rows: [contact('058 207 5786', '0582075786'), UAE_HOURS],
+    whatsapp: '971582075786',
   },
   {
     name: 'Delhi Office',

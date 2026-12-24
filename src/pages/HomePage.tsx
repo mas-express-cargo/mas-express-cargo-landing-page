@@ -4,6 +4,7 @@ import { ServicesSection } from '../components/home/ServicesSection';
 import { WhySection } from '../components/home/WhySection';
 import { TestimonialsSection } from '../components/home/TestimonialsSection';
 import { PickupContactSection } from '../components/home/PickupContactSection';
+import { SnowfallLayer } from '../components/home/SnowfallLayer';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useHomeScroll } from '../hooks/useHomeScroll';
 import { useReveal } from '../hooks/useReveal';
@@ -28,6 +29,7 @@ export default function HomePage() {
       <WhySection />
       <TestimonialsSection />
       <PickupContactSection />
+      <SnowfallLayer />
     </>
   );
 }
